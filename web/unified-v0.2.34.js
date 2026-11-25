@@ -1,18 +1,18 @@
 import {app} from "../../scripts/app.js";
 import {api} from "../../scripts/api.js";
-import {Client,BASE,el,button,openManager,confirmDialog} from "./unified-v0.2.33/manager.mjs";
-import {emptyState,parseState,outputs,inputs,digest,summary,modelFamily,normalizeMossDimensionWidgets,mossSamplerConfig,samplerConfigForFamily,qwenImage21EditCapable} from "./unified-v0.2.33/state.mjs";
-import {PromptView,promptStylesheetUrl} from "./unified-v0.2.33/prompt/index.mjs";
-import {normalizeCoverBlob} from "./unified-v0.2.33/prompt/cover.mjs";
-import {openImageEditLibrary,openMaskEditor} from "./unified-v0.2.33/image-editor.mjs";
-import {mountCollectionConsole} from "./unified-v0.2.33/collection-console/collection-console.mjs";
-import {legacyPanelRoute,toSamplerWidgetValue} from "./unified-v0.2.33/collection-console-adapter.mjs";
-import {historyBelongsToActivePrompt,samplerPreviewBelongsToNode,withLivePreviewOptions} from "./unified-v0.2.33/preview-events.mjs";
-import {normalizeSamplerConfig,randomSafeSeed,randomizeSamplingConfigAfterQueue} from "./unified-v0.2.33/sampler-seed.mjs";
-import {applyConsoleNodeInstanceShell,createConsoleShellHooks} from "./unified-v0.2.33/node-shell.mjs";
+import {Client,BASE,el,button,openManager,confirmDialog} from "./unified-v0.2.34/manager.mjs";
+import {emptyState,parseState,outputs,inputs,digest,summary,modelFamily,normalizeMossDimensionWidgets,mossSamplerConfig,samplerConfigForFamily,qwenImage21EditCapable} from "./unified-v0.2.34/state.mjs";
+import {PromptView,promptStylesheetUrl} from "./unified-v0.2.34/prompt/index.mjs";
+import {normalizeCoverBlob} from "./unified-v0.2.34/prompt/cover.mjs";
+import {openImageEditLibrary,openMaskEditor} from "./unified-v0.2.34/image-editor.mjs";
+import {mountCollectionConsole} from "./unified-v0.2.34/collection-console/collection-console.mjs";
+import {legacyPanelRoute,toSamplerWidgetValue} from "./unified-v0.2.34/collection-console-adapter.mjs";
+import {historyBelongsToActivePrompt,samplerPreviewBelongsToNode,withLivePreviewOptions} from "./unified-v0.2.34/preview-events.mjs";
+import {normalizeSamplerConfig,randomSafeSeed,randomizeSamplingConfigAfterQueue} from "./unified-v0.2.34/sampler-seed.mjs";
+import {applyConsoleNodeInstanceShell,createConsoleShellHooks} from "./unified-v0.2.34/node-shell.mjs";
 
 const stylesheet = (file) => { const link = el("link"); link.rel = "stylesheet"; link.href = new URL(file, import.meta.url).href; document.head.append(link); };
-for (const file of ["./unified-v0.2.33/lora/manager.css", "./unified-v0.2.33/style.css", "./unified-v0.2.33/image-editor.css", "./unified-v0.2.33/collection-console/collection-console.css", promptStylesheetUrl]) stylesheet(file);
+for (const file of ["./unified-v0.2.34/lora/manager.css", "./unified-v0.2.34/style.css", "./unified-v0.2.34/image-editor.css", "./unified-v0.2.34/collection-console/collection-console.css", promptStylesheetUrl]) stylesheet(file);
 
 const client = new Client((url, options) => api.fetchApi(url, options), (scope, key) => api.apiURL(BASE + scope + "/covers/" + key));
 const previews = new WeakMap();
@@ -252,6 +252,9 @@ class Preview {
         this.element.append(this.consoleMount, this.status, this.legacySurface);
         this.consolePreviewURLs = { sample: "", final: "" };
         this.editMaskURL = "";
+        this.mossReferenceURL = "";
+        this.mossReferenceId = "";
+        this.mossReferenceSerial = 0;
         this.syncingConsole = false;
         this.consoleUI = mountCollectionConsole(this.consoleMount, {
             initialState: this.consoleState(),
@@ -265,7 +268,7 @@ class Preview {
         });
         this.widget.serialize = false;
         const oldRemove = this.widget.onRemove;
-        this.widget.onRemove = (...args) => { this.removed = true; this.consoleUI?.destroy(); this.promptView?.dispose(); this.releaseImageURL(); this.releaseMaskURL(); this.releasePreviewURLs(); return oldRemove?.apply(this.widget,args); };
+        this.widget.onRemove = (...args) => { this.removed = true; this.mossReferenceSerial++; this.consoleUI?.destroy(); this.promptView?.dispose(); this.releaseImageURL(); this.releaseMaskURL(); this.releaseMossReference(); this.releasePreviewURLs(); return oldRemove?.apply(this.widget,args); };
         const oldConfigure = node.onConfigure, preview = this;
         node.onConfigure = function(...args) {
             const result = oldConfigure?.apply(this,args), info = args[0];
@@ -372,6 +375,10 @@ class Preview {
                 config.generation.moss_character_boxes=state.mossCharacterBoxes;
                 this.writeWidget("config",JSON.stringify(parseState(config)));
             }catch(error){this.error("MOSS 布局未保存："+error.message);}
+        }else if(type==="moss.reference.open"){
+            this.openMossReferenceLibrary();
+        }else if(type==="moss.reference.clear"){
+            this.clearMossReference();
         }else if(type==="editImage.choose"||type==="editImage.drop"){
             if(detail.file)return this.uploadImage(detail.file);
         }else if(type==="editImage.clear"){
@@ -499,6 +506,42 @@ class Preview {
     async openImageLibrary() {
         try { openImageEditLibrary({request:imageEditRequest,selectedId:this.selectedImage?.id||null,onSelect:item=>this.setGenerationImage(item)}); }
         catch(error){this.error(error.message);}
+    }
+    async openMossReferenceLibrary() {
+        try {
+            openImageEditLibrary({
+                request:imageEditRequest, selectedId:this.mossReferenceId||null,
+                dialogTitle:"MOSS 画布参考素材库",
+                description:"上传并保存参考素材。选择后只叠加在画布中，不进入 MOSS 生成条件。",
+                confirmLabel:"用于构图参考",
+                onSelect:item=>this.loadMossReference(item),
+            });
+        } catch(error) { this.error(error.message); }
+    }
+    async loadMossReference(item) {
+        const serial=this.mossReferenceSerial=(this.mossReferenceSerial||0)+1;
+        try {
+            const blob=await imageEditRequest("/image-edit/image/"+encodeURIComponent(item.id),{responseType:"blob"});
+            if(this.removed||serial!==this.mossReferenceSerial)return;
+            if(!(blob instanceof Blob))throw Error("素材接口没有返回图片数据");
+            const url=URL.createObjectURL(blob);
+            this.releaseMossReference();
+            this.mossReferenceURL=url;
+            this.mossReferenceId=String(item.id);
+            this.consoleUI?.setMossReference({id:item.id,name:item.name||item.filename||"参考素材",src:url});
+        } catch(error) {
+            if(!this.removed&&serial===this.mossReferenceSerial)this.error("画布参考素材读取失败："+error.message);
+        }
+    }
+    clearMossReference() {
+        this.mossReferenceSerial=(this.mossReferenceSerial||0)+1;
+        this.releaseMossReference();
+        this.consoleUI?.setMossReference(null);
+    }
+    releaseMossReference() {
+        if(this.mossReferenceURL)URL.revokeObjectURL(this.mossReferenceURL);
+        this.mossReferenceURL="";
+        this.mossReferenceId="";
     }
     async openMaskEditor() {
         if(!this.selectedImage)return;

@@ -36,13 +36,16 @@ function closeDialog(dialog) {
 }
 
 /** Folder-based image library with legacy category migration support. */
-export function openImageEditLibrary({ request, selectedId = null, onSelect = () => {} }) {
+export function openImageEditLibrary({
+    request, selectedId = null, onSelect = () => {}, dialogTitle = "图片素材库",
+    description = "选择用于图像编辑的来源图片", confirmLabel = "使用所选图片",
+}) {
     if (typeof request !== "function") throw new TypeError("图片库需要 request 函数。");
-    const dialog = dialogShell("图片素材库", "ie-dialog ie-library-dialog");
+    const dialog = dialogShell(dialogTitle, "ie-dialog ie-library-dialog");
     const imageURLs = new Map();
     let images = [], folders = [], activeId = selectedId, currentFolderId = null, query = "", closed = false, busy = false;
     const header = node("header", "ie-header");
-    header.append(node("div", "", "选择用于图像编辑的来源图片"), button("关闭", close, "ie-quiet"));
+    header.append(node("div", "", description), button("关闭", close, "ie-quiet"));
     const layout = node("div", "ie-library-layout");
     const content = node("section", "ie-library-content");
     const breadcrumbs = node("nav", "ie-breadcrumbs"); breadcrumbs.setAttribute("aria-label", "当前位置");
@@ -58,7 +61,7 @@ export function openImageEditLibrary({ request, selectedId = null, onSelect = ()
     const grid = node("div", "ie-image-grid");
     const statusBox = node("div", "ie-status", "正在读取图片…"); statusBox.setAttribute("role", "status"); statusBox.setAttribute("aria-live", "polite");
     const footer = node("footer", "ie-footer");
-    footer.append(statusBox, button("取消", close, "ie-quiet"), button("使用所选图片", () => {
+    footer.append(statusBox, button("取消", close, "ie-quiet"), button(confirmLabel, () => {
         const image = images.find((entry) => String(entry.id) === String(activeId));
         if (!image) { setStatus("请先选择一张图片。", true); return; }
         try { onSelect(image); close(); } catch (error) { setStatus(errorText(error), true); }

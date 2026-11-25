@@ -2461,3 +2461,337 @@
     justify-content: flex-start;
   }
 }
+
+.cc-layout-viewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #62787d #202a31;
+}
+
+.cc-layout-canvas {
+  flex: 0 0 auto;
+  margin: auto;
+}
+
+.cc-layout-reference-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.cc-layout-reference-image[hidden],
+.cc-layout-reference-note[hidden],
+.cc-layout-dialog-actions [hidden] {
+  display: none;
+}
+
+.cc-layout-grid {
+  z-index: 1;
+}
+
+.cc-layout-boxes,
+.cc-layout-empty {
+  z-index: 2;
+}
+
+.cc-layout-reference-note {
+  position: absolute;
+  z-index: 3;
+  top: 9px;
+  left: 9px;
+  max-width: calc(100% - 18px);
+  padding: 5px 8px;
+  border: 1px solid rgba(166, 221, 198, 0.58);
+  border-radius: 3px;
+  background: rgba(25, 38, 40, 0.88);
+  color: #d8eee4;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.cc-layout-canvas[data-tool="pan"] {
+  cursor: grab;
+}
+
+.cc-layout-canvas[data-tool="pan"]:active {
+  cursor: grabbing;
+}
+
+.cc-layout-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #202a31;
+  color: #edf3ef;
+}
+
+.cc-layout-dialog::backdrop {
+  background: rgba(8, 13, 17, 0.82);
+}
+
+.cc-layout-dialog-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  font-family: "Segoe UI", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
+}
+
+.cc-layout-dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 9px 14px;
+  border-bottom: 1px solid #43565e;
+  background: #29353d;
+}
+
+.cc-layout-dialog-title {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: 2px;
+  min-width: 128px;
+}
+
+.cc-layout-dialog-title strong {
+  color: #edf3ef;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.cc-layout-dialog-title span {
+  color: #aab9ba;
+  font-size: 10px;
+}
+
+.cc-layout-toolset,
+.cc-layout-navigation,
+.cc-layout-dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cc-layout-toolset {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cc-layout-tool-button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #4b6066;
+  border-radius: 4px;
+  background: #34434a;
+  color: #dae4df;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cc-layout-tool-button:hover,
+.cc-layout-tool-button:focus-visible {
+  border-color: #a6ddc6;
+  outline: 2px solid rgba(166, 221, 198, 0.25);
+  outline-offset: 1px;
+}
+
+.cc-layout-tool-button.is-active {
+  border-color: #a6ddc6;
+  background: #315348;
+  color: #e6fff3;
+}
+
+.cc-layout-navigation {
+  flex: 0 0 auto;
+  padding: 0 7px;
+  border-left: 1px solid #43565e;
+}
+
+.cc-layout-navigation output {
+  min-width: 44px;
+  color: #d8e6e0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.cc-layout-dialog-actions {
+  flex: 0 0 auto;
+}
+
+.cc-layout-primary {
+  border-color: #79bda1;
+  background: #32604e;
+  color: #f0fff8;
+}
+
+.cc-layout-dialog-editor {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 14px 14px;
+}
+
+.cc-layout-expanded {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cc-layout-expanded > .cc-layout-header {
+  display: none;
+}
+
+.cc-layout-expanded .cc-layout-body {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 310px);
+  min-height: 0;
+  gap: 12px;
+}
+
+.cc-layout-expanded .cc-layout-stage-column {
+  align-items: stretch;
+  min-height: 0;
+}
+
+.cc-layout-expanded .cc-layout-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 1px solid #43585e;
+  border-radius: 4px;
+  background-color: #182329;
+  background-image: radial-gradient(rgba(145, 171, 166, 0.17) 0.7px, transparent 0.7px);
+  background-size: 18px 18px;
+}
+
+.cc-layout-expanded .cc-layout-canvas {
+  max-width: none;
+  border-color: #72868a;
+  border-radius: 2px;
+}
+
+.cc-layout-expanded .cc-layout-box-label {
+  font-size: 11px;
+}
+
+.cc-layout-expanded .cc-layout-inspector {
+  align-self: stretch;
+  min-height: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid #43585e;
+  border-radius: 4px;
+  background: #29363d;
+}
+
+.cc-layout-expanded .cc-layout-caption,
+.cc-layout-expanded .cc-layout-status,
+.cc-layout-expanded .cc-layout-capability-note,
+.cc-layout-expanded .cc-layout-empty-note {
+  flex: 0 0 auto;
+}
+
+.cc-layout-dialog :focus-visible {
+  outline: 2px solid #a6ddc6;
+  outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+  .cc-layout-dialog-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cc-layout-toolset {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+  }
+
+  .cc-layout-expanded .cc-layout-body {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 270px);
+  }
+}
+
+@media (max-width: 680px) {
+  .cc-layout-dialog-header {
+    min-height: 0;
+    padding: 8px;
+  }
+
+  .cc-layout-dialog-title {
+    flex: 1 1 auto;
+  }
+
+  .cc-layout-navigation {
+    padding: 0;
+    border-left: 0;
+  }
+
+  .cc-layout-dialog-actions {
+    gap: 3px;
+  }
+
+  .cc-layout-dialog-editor {
+    padding: 7px;
+  }
+
+  .cc-layout-expanded .cc-layout-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+
+  .cc-layout-expanded .cc-layout-inspector {
+    max-height: 27vh;
+  }
+
+  .cc-layout-expanded .cc-layout-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-layout-dialog *,
+  .cc-layout-dialog *::before,
+  .cc-layout-dialog *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
