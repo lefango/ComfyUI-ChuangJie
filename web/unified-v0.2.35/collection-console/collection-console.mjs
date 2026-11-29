@@ -1,3 +1,4 @@
+import { canvasPoint, drawBox, moveBox, resizeBox, LayoutHistory } from "./layout-geometry.mjs";
 import {
   cloneState,
   createInitialState,
@@ -322,7 +323,7 @@ export function mountCollectionConsole(container, options = {}) {
           </div>
           <div class="cc-layout-body">
             <div class="cc-layout-stage-column">
-              <div class="cc-layout-viewport" data-layout-viewport>
+              <div class="cc-layout-viewport" data-layout-viewport tabindex="0" aria-label="构图工作区"><div class="cc-layout-surface" data-layout-surface>
                 <div class="cc-layout-canvas" data-layout-canvas role="group" aria-label="边界框构图画布">
                   <img class="cc-layout-reference-image" data-layout-reference-image alt="" hidden>
                   <div class="cc-layout-grid" aria-hidden="true"></div>
@@ -330,6 +331,7 @@ export function mountCollectionConsole(container, options = {}) {
                   <div class="cc-layout-empty" data-layout-empty>添加元素以开始布局</div>
                   <div class="cc-layout-boxes" data-layout-boxes></div>
                 </div>
+              </div>
               </div>
               <p class="cc-layout-status" data-layout-status aria-live="polite"></p>
               <p class="cc-layout-capability-note" data-layout-capability-note hidden></p>
@@ -344,7 +346,11 @@ export function mountCollectionConsole(container, options = {}) {
                 <label class="cc-layout-field"><span>描述 / 内容</span><textarea data-layout-field="desc" rows="3" placeholder="描述元素及其外观"></textarea></label>
                 <label class="cc-layout-field"><span>颜色（最多 5 个 #RRGGBB）</span><input data-layout-field="palette" type="text" placeholder="#D8A45B, #263746"></label>
                 <label class="cc-layout-character"><input data-layout-character type="checkbox"><span>标记为人物框</span></label>
-                <small class="cc-layout-field-hint">边界框按 0–1000 归一化保存；拖动框体可移动，拖动右下角可缩放。</small>
+                <small class="cc-layout-field-hint">边界框按 0–1000 归一化保存；拖动框体可移动，拖动四边或四角可调整大小。</small>
+              </div>
+              <div class="cc-layout-layer-actions">
+                <button type="button" class="cc-small-button" data-action="layout-order-up" disabled>移向背景</button>
+                <button type="button" class="cc-small-button" data-action="layout-order-down" disabled>移向前景</button>
               </div>
             </aside>
           </div>
@@ -418,18 +424,22 @@ export function mountCollectionConsole(container, options = {}) {
   layoutDialog.innerHTML = `
     <div class="cc-layout-dialog-shell">
       <header class="cc-layout-dialog-header">
-        <div class="cc-layout-dialog-title"><strong>MOSS 构图画布</strong><span>拖拽创建边界框，选择后调整属性</span></div>
+        <div class="cc-layout-dialog-title"><strong>MOSS 构图画布</strong><span>矩形布局 · 空格平移 · 滚轮缩放</span></div>
         <nav class="cc-layout-toolset" aria-label="画布工具">
           <button class="cc-layout-tool-button is-active" type="button" data-action="layout-tool" data-layout-tool="select" aria-pressed="true">选择</button>
           <button class="cc-layout-tool-button" type="button" data-action="layout-tool" data-layout-tool="pan" aria-pressed="false">平移</button>
-          <button class="cc-layout-tool-button" type="button" data-action="layout-tool" data-layout-tool="object" aria-pressed="false">物体框</button>
-          <button class="cc-layout-tool-button" type="button" data-action="layout-tool" data-layout-tool="person" aria-pressed="false">人物框</button>
-          <button class="cc-layout-tool-button" type="button" data-action="layout-tool" data-layout-tool="text" aria-pressed="false">文字框</button>
+          <button class="cc-layout-tool-button" type="button" data-action="layout-tool" data-layout-tool="object" aria-pressed="false">矩形</button>
+          <span class="cc-layout-tool-divider" aria-hidden="true"></span>
+          <button class="cc-layout-tool-button" type="button" data-action="layout-undo" title="撤销 Ctrl+Z" disabled>撤销</button>
+          <button class="cc-layout-tool-button" type="button" data-action="layout-redo" title="重做 Ctrl+Shift+Z / Ctrl+Y" disabled>重做</button>
+          <button class="cc-layout-tool-button" type="button" data-action="layout-delete" title="删除 Delete" disabled>删除</button>
+          <span class="cc-layout-tool-divider" aria-hidden="true"></span>
+          <button class="cc-layout-tool-button" type="button" data-action="layout-snap" aria-pressed="false" title="对齐到 16 像素网格">吸附：关</button>
         </nav>
         <div class="cc-layout-navigation" aria-label="画布缩放">
           <button class="cc-small-button" type="button" data-action="layout-fit">适配</button>
           <button class="cc-small-button" type="button" data-action="layout-zoom-out" aria-label="缩小画布">−</button>
-          <output data-layout-zoom-label aria-live="polite">100%</output>
+          <button type="button" class="cc-layout-tool-button" data-action="layout-actual-size" title="原始尺寸：一个图像像素对应一个屏幕 CSS 像素"><output data-layout-zoom-label aria-live="polite">100%</output></button>
           <button class="cc-small-button" type="button" data-action="layout-zoom-in" aria-label="放大画布">＋</button>
         </div>
         <div class="cc-layout-dialog-actions">
@@ -461,6 +471,13 @@ export function mountCollectionConsole(container, options = {}) {
   const layoutReferenceImage = root.querySelector("[data-layout-reference-image]");
   const layoutReferenceNote = root.querySelector("[data-layout-reference-note]");
   const layoutZoomLabel = layoutDialog.querySelector("[data-layout-zoom-label]");
+  const layoutSurface = root.querySelector("[data-layout-surface]");
+  let layoutSnap = false;
+  let layoutSpace = false;
+  let layoutFit = true;
+  const layoutSnapshot = () => ({ mossLayout: cloneState(state.mossLayout), mossCharacterBoxes: [...state.mossCharacterBoxes] });
+  const layoutHistory = new LayoutHistory(layoutSnapshot());
+  let publishedLayout = JSON.stringify(layoutSnapshot());
   let mossReference = null;
   let layoutZoom = 1;
   let selectedLayoutIndex = -1;
@@ -482,31 +499,70 @@ export function mountCollectionConsole(container, options = {}) {
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
-    layoutCanvas.dataset.tool = layoutTool;
+    layoutCanvas.dataset.tool = layoutSpace ? "pan" : layoutTool;
+    layoutViewport.dataset.tool = layoutSpace ? "pan" : layoutTool;
+  }
+
+  function layoutViewportSize() {
+    const rect = layoutViewport.getBoundingClientRect();
+    return { width: layoutViewport.clientWidth || rect.width, height: layoutViewport.clientHeight || rect.height };
   }
 
   function updateLayoutCanvasSize() {
     if (!layoutEditor.classList.contains("cc-layout-expanded")) return;
-    const width = Math.max(1, Number(state.resolution.width) || 1024);
-    const height = Math.max(1, Number(state.resolution.height) || 1024);
-    const bounds = layoutViewport.getBoundingClientRect();
-    const availableWidth = Math.max(240, bounds.width - 32);
-    const availableHeight = Math.max(240, bounds.height - 32);
-    const fittedWidth = Math.min(availableWidth, availableHeight * width / height);
-    layoutCanvas.style.width = `${Math.max(120, Math.round(fittedWidth * layoutZoom))}px`;
+    const { width: vw, height: vh } = layoutViewportSize();
+    const width = state.resolution.width * layoutZoom, height = state.resolution.height * layoutZoom;
+    // A half-viewport gutter on every side makes page edges and handles reachable.
+    layoutSurface.style.width = `${width + vw}px`;
+    layoutSurface.style.height = `${height + vh}px`;
+    layoutCanvas.style.width = `${width}px`;
+    layoutCanvas.style.height = `${height}px`;
+    layoutCanvas.style.left = `${vw / 2}px`;
+    layoutCanvas.style.top = `${vh / 2}px`;
+    layoutCanvas.style.setProperty("--cc-grid-step", `${16 * layoutZoom}px`);
+    layoutCanvas.style.setProperty("--cc-grid-major", `${64 * layoutZoom}px`);
+    layoutZoomLabel.textContent = `${Math.round(layoutZoom * 100)}%`;
   }
 
-  function setLayoutZoom(value) {
-    layoutZoom = Math.max(0.25, Math.min(3, Math.round(value * 100) / 100));
-    layoutZoomLabel.textContent = `${Math.round(layoutZoom * 100)}%`;
+  function setLayoutZoom(value, anchor = null) {
+    if (layoutDrag) return;
+    const view = layoutViewport.getBoundingClientRect();
+    const { width: vw, height: vh } = layoutViewportSize();
+    const localX = anchor ? anchor.clientX - view.left : vw / 2;
+    const localY = anchor ? anchor.clientY - view.top : vh / 2;
+    const oldWidth = state.resolution.width * layoutZoom, oldHeight = state.resolution.height * layoutZoom;
+    const x = ((layoutViewport.scrollLeft || 0) + localX - vw / 2) / oldWidth;
+    const y = ((layoutViewport.scrollTop || 0) + localY - vh / 2) / oldHeight;
+    layoutFit = false;
+    layoutZoom = Math.max(0.1, Math.min(4, value));
     updateLayoutCanvasSize();
+    layoutViewport.scrollLeft = vw / 2 + x * state.resolution.width * layoutZoom - localX;
+    layoutViewport.scrollTop = vh / 2 + y * state.resolution.height * layoutZoom - localY;
   }
 
   function fitLayoutCanvas() {
-    setLayoutZoom(1);
-    layoutViewport.scrollLeft = 0;
-    layoutViewport.scrollTop = 0;
+    if (layoutDrag) handleLayoutPointerCancel();
+    const { width, height } = layoutViewportSize();
+    layoutFit = true;
+    layoutZoom = Math.max(0.1, Math.min(4, (width - 64) / state.resolution.width, (height - 64) / state.resolution.height));
     updateLayoutCanvasSize();
+    layoutViewport.scrollLeft = state.resolution.width * layoutZoom / 2;
+    layoutViewport.scrollTop = state.resolution.height * layoutZoom / 2;
+  }
+
+  function updateLayoutHistoryButtons() {
+    layoutDialog.querySelector('[data-action="layout-undo"]').disabled = !layoutHistory.canUndo;
+    layoutDialog.querySelector('[data-action="layout-redo"]').disabled = !layoutHistory.canRedo;
+  }
+
+  function travelLayoutHistory(direction) {
+    handleLayoutPointerCancel();
+    const next = direction === "undo" ? layoutHistory.undo() : layoutHistory.redo();
+    if (!next) return;
+    state.mossLayout = next.mossLayout;
+    state.mossCharacterBoxes = next.mossCharacterBoxes;
+    selectedLayoutIndex = Math.min(Math.max(0, selectedLayoutIndex), state.mossLayout.length - 1);
+    commitLayoutChange(false);
   }
 
   function setMossReference(reference) {
@@ -525,8 +581,12 @@ export function mountCollectionConsole(container, options = {}) {
     if (layoutEditorAnchor.parentElement && layoutEditor.parentElement !== layoutEditorAnchor.parentElement) {
       layoutEditorAnchor.parentElement.insertBefore(layoutEditor, layoutEditorAnchor);
     }
+    handleLayoutPointerCancel();
+    layoutSpace = false;
     layoutEditor.classList.remove("cc-layout-expanded");
-    layoutCanvas.style.removeProperty("width");
+    for (const name of ["width", "height", "left", "top", "--cc-grid-step", "--cc-grid-major"]) layoutCanvas.style.removeProperty(name);
+    layoutSurface.style.removeProperty("width");
+    layoutSurface.style.removeProperty("height");
     layoutZoom = 1;
     layoutZoomLabel.textContent = "100%";
     if (restoreFocus && !destroyed) layoutOpener?.focus?.();
@@ -543,7 +603,7 @@ export function mountCollectionConsole(container, options = {}) {
     renderLayout();
     layoutDialog.showModal();
     fitLayoutCanvas();
-    layoutDialog.querySelector('[data-action="layout-close-canvas"]')?.focus?.();
+    layoutViewport.focus?.();
   }
 
   function closeLayoutCanvas() {
@@ -618,18 +678,20 @@ export function mountCollectionConsole(container, options = {}) {
       box.title = incomplete
         ? "未填写描述或文字；排队前请补全或删除该框"
         : element.type === "text" ? `${element.text || "未填写文字"}${element.desc ? ` · ${element.desc}` : ""}` : element.desc;
-      const handle = createElement("span", "cc-layout-resize-handle");
-      handle.dataset.layoutResize = "true";
-      handle.setAttribute("aria-hidden", "true");
-      box.append(label, handle);
+      box.append(label);
+      if (index === selectedLayoutIndex) {
+        for (const direction of ["nw", "n", "ne", "e", "se", "s", "sw", "w"]) {
+          const handle = createElement("span", "cc-layout-resize-handle");
+          handle.dataset.layoutResize = direction;
+          handle.setAttribute("aria-hidden", "true");
+          box.append(handle);
+        }
+      }
       boxes.append(box);
     });
 
     if (layoutDrag?.mode === "draw") {
-      const x0 = Math.min(layoutDrag.startX, layoutDrag.currentX);
-      const y0 = Math.min(layoutDrag.startY, layoutDrag.currentY);
-      const x1 = Math.max(layoutDrag.startX, layoutDrag.currentX);
-      const y1 = Math.max(layoutDrag.startY, layoutDrag.currentY);
+      const [y0, x0, y1, x1] = drawBox(layoutDrag.start, layoutDrag.current, state.resolution, layoutSnap);
       const draftBox = createElement("div", "cc-layout-box cc-layout-draft-box");
       draftBox.style.left = `${x0 / 10}%`;
       draftBox.style.top = `${y0 / 10}%`;
@@ -662,9 +724,12 @@ export function mountCollectionConsole(container, options = {}) {
     character.disabled = !enabled || !element || element.type !== "obj";
     layoutQuery('[data-action="layout-open-canvas"]').disabled = !enabled;
     layoutQuery('[data-action="layout-add"]').disabled = !enabled;
-    layoutQuery('[data-action="layout-delete"]').disabled = !enabled || !element;
-    layoutQuery('[data-action="layout-order-up"]').disabled = !enabled || !element || selectedLayoutIndex <= 0;
-    layoutQuery('[data-action="layout-order-down"]').disabled = !enabled || !element || selectedLayoutIndex >= state.mossLayout.length - 1;
+    for (const scope of [layoutEditor, layoutDialog]) {
+      scope.querySelectorAll('[data-action="layout-delete"]').forEach(button => button.disabled = !enabled || !element);
+      scope.querySelectorAll('[data-action="layout-order-up"]').forEach(button => button.disabled = !enabled || !element || selectedLayoutIndex <= 0);
+      scope.querySelectorAll('[data-action="layout-order-down"]').forEach(button => button.disabled = !enabled || !element || selectedLayoutIndex >= state.mossLayout.length - 1);
+    }
+    updateLayoutHistoryButtons();
     const capabilityNote = layoutQuery("[data-layout-capability-note]");
     capabilityNote.hidden = enabled;
     capabilityNote.textContent = `当前模型为「${model?.name || "未选择"}」。此编辑器只对 MOSS-Image 文生图生效；已保存边界框不会传给当前模型。`;
@@ -687,9 +752,11 @@ export function mountCollectionConsole(container, options = {}) {
     updateLayoutCanvasSize();
   }
 
-  function commitLayoutChange() {
+  function commitLayoutChange(record = true) {
     state = createInitialState(state);
+    if (record) layoutHistory.push(layoutSnapshot());
     renderLayout();
+    publishedLayout = JSON.stringify(layoutSnapshot());
     publishState("mossLayout.change", { elements: state.mossLayout.length });
   }
 
@@ -725,42 +792,33 @@ export function mountCollectionConsole(container, options = {}) {
   }
 
   function handleLayoutPointerDown(event) {
-    if (!resolveModelCapabilities(state.model).mossLayout) return;
+    if (!resolveModelCapabilities(state.model).mossLayout || layoutDrag || (event.button != null && event.button !== 0 && event.button !== 1)) return;
     const rect = layoutCanvas.getBoundingClientRect();
-    if (layoutTool === "pan") {
-      layoutDrag = {
-        mode: "pan", pointerId: event.pointerId ?? 0, startX: event.clientX, startY: event.clientY,
-        scrollLeft: Number(layoutViewport.scrollLeft) || 0, scrollTop: Number(layoutViewport.scrollTop) || 0,
-      };
-      layoutCanvas.setPointerCapture?.(event.pointerId);
-      event.preventDefault();
-      return;
-    }
-    if (layoutTool === "object" || layoutTool === "person" || layoutTool === "text") {
-      if (!rect.width || !rect.height) return;
-      const pointX = Math.max(0, Math.min(1000, Math.round((event.clientX - rect.left) * 1000 / rect.width)));
-      const pointY = Math.max(0, Math.min(1000, Math.round((event.clientY - rect.top) * 1000 / rect.height)));
-      layoutDrag = {
-        mode: "draw", tool: layoutTool, pointerId: event.pointerId ?? 0,
-        startX: pointX, startY: pointY, currentX: pointX, currentY: pointY,
-        rectWidth: rect.width, rectHeight: rect.height, rectLeft: rect.left, rectTop: rect.top,
-      };
+    if (!rect.width || !rect.height) return;
+    event.stopPropagation();
+    // Blur commits the active property editor before a new gesture starts.
+    document.activeElement?.blur?.();
+    layoutViewport.focus?.({ preventScroll: true });
+    const pan = layoutTool === "pan" || layoutSpace || event.button === 1;
+    if (pan) {
+      layoutDrag = {mode:"pan",pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,
+        scrollLeft:layoutViewport.scrollLeft || 0,scrollTop:layoutViewport.scrollTop || 0};
+    } else if (layoutTool === "object") {
+      if (!layoutCanvas.contains(event.target)) return;
+      const start = canvasPoint(event.clientX,event.clientY,rect);
+      layoutDrag = {mode:"draw",pointerId:event.pointerId,start,current:start,
+        startX:event.clientX,startY:event.clientY,rect};
       selectedLayoutIndex = -1;
-      layoutCanvas.setPointerCapture?.(event.pointerId);
-      event.preventDefault();
-      renderLayout();
-      return;
+    } else {
+      const box = event.target.closest?.("[data-layout-index]");
+      if (!box) { selectedLayoutIndex = -1; renderLayout(); return; }
+      const index = Number(box.dataset.layoutIndex);
+      if (!state.mossLayout[index]) return;
+      selectedLayoutIndex = index;
+      const handle = event.target.closest?.("[data-layout-resize]")?.dataset.layoutResize;
+      layoutDrag = {index,mode:handle ? "resize" : "move",handle,pointerId:event.pointerId,
+        startX:event.clientX,startY:event.clientY,rect,bbox:[...state.mossLayout[index].bbox]};
     }
-    const box = event.target.closest?.("[data-layout-index]");
-    if (!box) return;
-    const index = Number(box.dataset.layoutIndex);
-    if (!Number.isInteger(index) || !state.mossLayout[index]) return;
-    selectedLayoutIndex = index;
-    layoutDrag = {
-      index, mode: event.target.closest?.("[data-layout-resize]") ? "resize" : "move",
-      pointerId: event.pointerId ?? 0, startX: event.clientX, startY: event.clientY,
-      rectWidth: rect.width, rectHeight: rect.height, bbox: [...state.mossLayout[index].bbox], changed: false,
-    };
     layoutCanvas.setPointerCapture?.(event.pointerId);
     event.preventDefault();
     renderLayout();
@@ -768,68 +826,81 @@ export function mountCollectionConsole(container, options = {}) {
 
   function handleLayoutPointerMove(event) {
     if (!layoutDrag || (event.pointerId != null && event.pointerId !== layoutDrag.pointerId)) return;
+    event.stopPropagation();
     if (layoutDrag.mode === "pan") {
       layoutViewport.scrollLeft = Math.max(0, layoutDrag.scrollLeft - (event.clientX - layoutDrag.startX));
       layoutViewport.scrollTop = Math.max(0, layoutDrag.scrollTop - (event.clientY - layoutDrag.startY));
       return;
     }
-    if (!layoutDrag.rectWidth || !layoutDrag.rectHeight) return;
     if (layoutDrag.mode === "draw") {
-      layoutDrag.currentX = Math.max(0, Math.min(1000, Math.round((event.clientX - layoutDrag.rectLeft) * 1000 / layoutDrag.rectWidth)));
-      layoutDrag.currentY = Math.max(0, Math.min(1000, Math.round((event.clientY - layoutDrag.rectTop) * 1000 / layoutDrag.rectHeight)));
-      renderLayout();
-      return;
-    }
-    const dx = Math.round((event.clientX - layoutDrag.startX) * 1000 / layoutDrag.rectWidth);
-    const dy = Math.round((event.clientY - layoutDrag.startY) * 1000 / layoutDrag.rectHeight);
-    const [y0, x0, y1, x1] = layoutDrag.bbox;
-    const width = x1 - x0, height = y1 - y0;
-    if (layoutDrag.mode === "move") {
-      const nextX = Math.max(0, Math.min(1000 - width, x0 + dx));
-      const nextY = Math.max(0, Math.min(1000 - height, y0 + dy));
-      state.mossLayout[layoutDrag.index].bbox = [nextY, nextX, nextY + height, nextX + width];
+      layoutDrag.current = canvasPoint(event.clientX,event.clientY,layoutDrag.rect);
     } else {
-      const nextX = Math.max(x0 + 1, Math.min(1000, x1 + dx));
-      const nextY = Math.max(y0 + 1, Math.min(1000, y1 + dy));
-      state.mossLayout[layoutDrag.index].bbox = [y0, x0, nextY, nextX];
+      if (!layoutDrag.moved && Math.hypot(event.clientX - layoutDrag.startX, event.clientY - layoutDrag.startY) < 2) return;
+      layoutDrag.moved = true;
+      const dx = (event.clientX - layoutDrag.startX) * 1000 / layoutDrag.rect.width;
+      const dy = (event.clientY - layoutDrag.startY) * 1000 / layoutDrag.rect.height;
+      state.mossLayout[layoutDrag.index].bbox = layoutDrag.mode === "move"
+        ? moveBox(layoutDrag.bbox,dx,dy,state.resolution,layoutSnap)
+        : resizeBox(layoutDrag.bbox,layoutDrag.handle,dx,dy,state.resolution,layoutSnap);
     }
-    layoutDrag.changed = true;
     renderLayout();
+  }
+
+  function releaseLayoutPointer(pointerId) {
+    if (layoutCanvas.hasPointerCapture?.(pointerId)) layoutCanvas.releasePointerCapture(pointerId);
   }
 
   function handleLayoutPointerUp(event) {
     if (!layoutDrag || (event.pointerId != null && event.pointerId !== layoutDrag.pointerId)) return;
-    if (layoutDrag.mode === "pan") { layoutDrag = null; return; }
-    if (layoutDrag.mode === "draw") {
-      const draw = layoutDrag;
-      draw.currentX = Math.max(0, Math.min(1000, Math.round((event.clientX - draw.rectLeft) * 1000 / draw.rectWidth)));
-      draw.currentY = Math.max(0, Math.min(1000, Math.round((event.clientY - draw.rectTop) * 1000 / draw.rectHeight)));
-      layoutDrag = null;
-      const x0 = Math.min(draw.startX, draw.currentX), y0 = Math.min(draw.startY, draw.currentY);
-      const x1 = Math.max(draw.startX, draw.currentX), y1 = Math.max(draw.startY, draw.currentY);
-      if (x1 - x0 < 20 || y1 - y0 < 20) { renderLayout(); return; }
-      const element = draw.tool === "text"
-        ? { type: "text", bbox: [y0, x0, y1, x1], text: "", desc: "" }
-        : { type: "obj", bbox: [y0, x0, y1, x1], desc: "" };
-      state.mossLayout.push(element);
-      selectedLayoutIndex = state.mossLayout.length - 1;
-      if (draw.tool === "person") state.mossCharacterBoxes = [...new Set([...state.mossCharacterBoxes, selectedLayoutIndex + 1])].sort((a, b) => a - b);
-      commitLayoutChange();
-      displayStatus(draw.tool === "person" ? "已创建人物框；请填写人物描述。" : draw.tool === "text" ? "已创建文字框；请填写文字与内容描述。" : "已创建物体框；请填写元素描述。", false);
-      return;
-    }
-    const changed = layoutDrag.changed;
+    handleLayoutPointerMove(event);
+    const drag = layoutDrag;
     layoutDrag = null;
-    if (changed) commitLayoutChange();
+    releaseLayoutPointer(drag.pointerId);
+    if (drag.mode === "pan") return;
+    if (drag.mode === "draw") {
+      const bbox = drawBox(drag.start,drag.current,state.resolution,layoutSnap);
+      const screenWidth = Math.abs(drag.current[0]-drag.start[0])*drag.rect.width/1000;
+      const screenHeight = Math.abs(drag.current[1]-drag.start[1])*drag.rect.height/1000;
+      if (screenWidth < 4 || screenHeight < 4 || bbox[2] <= bbox[0] || bbox[3] <= bbox[1]) { renderLayout(); return; }
+      state.mossLayout.push({type:"obj",bbox,desc:""});
+      selectedLayoutIndex = state.mossLayout.length - 1;
+      layoutTool = "select";
+      updateLayoutToolButtons();
+    }
+    commitLayoutChange();
   }
 
-  function handleLayoutPointerCancel() {
-    if (!layoutDrag) return;
-    if (layoutDrag.mode === "pan") { layoutDrag = null; return; }
-    if (layoutDrag.mode === "draw") { layoutDrag = null; renderLayout(); return; }
-    state.mossLayout[layoutDrag.index].bbox = layoutDrag.bbox;
+  function handleLayoutPointerCancel(event) {
+    if (!layoutDrag || (event?.pointerId != null && event.pointerId !== layoutDrag.pointerId)) return;
+    const drag = layoutDrag;
     layoutDrag = null;
+    if (drag.bbox && state.mossLayout[drag.index]) state.mossLayout[drag.index].bbox = drag.bbox;
+    releaseLayoutPointer(drag.pointerId);
     renderLayout();
+  }
+
+  function layoutKeyboard(event) {
+    event.stopPropagation();
+    if (event.type === "keyup" && (event.code === "Space" || event.key === " ")) {
+      layoutSpace = false; updateLayoutToolButtons(); return;
+    }
+    const editable = ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName) || event.target.isContentEditable;
+    if (event.key === "Escape" && layoutDrag) {
+      event.preventDefault(); handleLayoutPointerCancel(); return;
+    }
+    if (editable || event.isComposing) return;
+    if (event.code === "Space" || event.key === " ") {
+      event.preventDefault(); layoutSpace = event.type !== "keyup"; updateLayoutToolButtons(); return;
+    }
+    if (event.type === "keyup") return;
+    const key = event.key?.toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && (key === "z" || key === "y")) {
+      event.preventDefault(); travelLayoutHistory(key === "y" || event.shiftKey ? "redo" : "undo");
+    } else if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault(); if (!layoutDrag) deleteLayoutElement();
+    } else if (event.key === "Escape" && layoutTool !== "select") {
+      event.preventDefault(); layoutTool = "select"; updateLayoutToolButtons();
+    }
   }
 
   function setPrompt(fieldName, value, actionType = "prompt.change") {
@@ -1687,9 +1758,18 @@ export function mountCollectionConsole(container, options = {}) {
       emitAction("moss.reference.clear", { id });
     }
     if (action === "layout-fit") fitLayoutCanvas();
-    if (action === "layout-zoom-in") setLayoutZoom(layoutZoom + 0.1);
-    if (action === "layout-zoom-out") setLayoutZoom(layoutZoom - 0.1);
+    if (action === "layout-actual-size") setLayoutZoom(1);
+    if (action === "layout-undo") travelLayoutHistory("undo");
+    if (action === "layout-redo") travelLayoutHistory("redo");
+    if (action === "layout-snap") {
+      layoutSnap = !layoutSnap;
+      button.setAttribute("aria-pressed", String(layoutSnap));
+      button.textContent = layoutSnap ? "吸附：开" : "吸附：关";
+    }
+    if (action === "layout-zoom-in") setLayoutZoom(Math.min(4, layoutZoom * 1.2));
+    if (action === "layout-zoom-out") setLayoutZoom(Math.max(0.1, layoutZoom / 1.2));
     if (action === "layout-tool") {
+      handleLayoutPointerCancel();
       layoutTool = button.dataset.layoutTool || "select";
       updateLayoutToolButtons();
     }
@@ -1980,7 +2060,7 @@ export function mountCollectionConsole(container, options = {}) {
       const element = state.mossLayout[selectedLayoutIndex];
       if (element) {
         element[layoutField] = event.target.value;
-        commitLayoutChange();
+        commitLayoutChange(false);
       }
       return;
     }
@@ -1994,7 +2074,7 @@ export function mountCollectionConsole(container, options = {}) {
       }
       if (palette.length) element.color_palette = palette.map(color => color.toUpperCase());
       else delete element.color_palette;
-      commitLayoutChange();
+      commitLayoutChange(false);
       return;
     }
     const promptField = event.target.dataset.promptField;
@@ -2013,7 +2093,10 @@ export function mountCollectionConsole(container, options = {}) {
     if (!element || !resolveModelCapabilities(state.model).mossLayout) return;
     if (field === "type") {
       element.type = event.target.value;
-      if (element.type === "text") element.text ??= "";
+      if (element.type === "text") {
+        element.text ??= "";
+        state.mossCharacterBoxes = state.mossCharacterBoxes.filter(index => index !== selectedLayoutIndex + 1);
+      }
       else {
         delete element.text;
         state.mossCharacterBoxes = state.mossCharacterBoxes.filter(index => index !== selectedLayoutIndex + 1);
@@ -2170,6 +2253,28 @@ export function mountCollectionConsole(container, options = {}) {
   layoutCanvas.addEventListener("pointermove", handleLayoutPointerMove, { signal });
   layoutCanvas.addEventListener("pointerup", handleLayoutPointerUp, { signal });
   layoutCanvas.addEventListener("pointercancel", handleLayoutPointerCancel, { signal });
+  layoutCanvas.addEventListener("lostpointercapture", handleLayoutPointerCancel, { signal });
+  layoutViewport.addEventListener("pointerdown", event => {
+    if (!layoutCanvas.contains(event.target)) handleLayoutPointerDown(event);
+  }, { signal });
+  layoutViewport.addEventListener("wheel", event => {
+    if (!layoutDialog.open) return;
+    event.preventDefault(); event.stopPropagation();
+    setLayoutZoom(layoutZoom * Math.exp(-Math.max(-100, Math.min(100, event.deltaY)) * 0.002), event);
+  }, { signal, passive: false });
+  layoutDialog.addEventListener("keydown", layoutKeyboard, { signal });
+  layoutDialog.addEventListener("keyup", layoutKeyboard, { signal });
+  layoutDialog.addEventListener("pointerdown", event => event.stopPropagation(), { signal });
+  layoutDialog.addEventListener("wheel", event => event.stopPropagation(), { signal });
+  window.addEventListener("blur", () => {
+    layoutSpace = false; updateLayoutToolButtons(); handleLayoutPointerCancel();
+  }, { signal });
+  const layoutResizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(() => {
+    if (!layoutDialog.open) return;
+    handleLayoutPointerCancel();
+    if (layoutFit) fitLayoutCanvas(); else updateLayoutCanvasSize();
+  }) : null;
+  layoutResizeObserver?.observe(layoutViewport);
   imageStage.addEventListener("click", () => {
     if (!state.editImage.src) return;
     root.querySelector("[data-image-file]").click();
@@ -2197,7 +2302,26 @@ export function mountCollectionConsole(container, options = {}) {
     },
     setState(patch) {
       if (destroyed) return cloneState(state);
-      state = createInitialState(mergeState(state, patch));
+      let next = createInitialState(mergeState(state, patch));
+      const resolutionChanged = next.resolution.width !== state.resolution.width || next.resolution.height !== state.resolution.height;
+      const contextChanged = resolutionChanged || next.model.family !== state.model.family;
+      if (contextChanged) {
+        handleLayoutPointerCancel();
+        next = createInitialState(mergeState(state, patch));
+      }
+      const incoming = JSON.stringify({mossLayout:next.mossLayout,mossCharacterBoxes:next.mossCharacterBoxes});
+      // The host may echo its last committed geometry while the pointer owns a draft.
+      if (layoutDrag && incoming === publishedLayout) {
+        next.mossLayout = cloneState(state.mossLayout);
+        next.mossCharacterBoxes = [...state.mossCharacterBoxes];
+      }
+      const layoutChanged = JSON.stringify(layoutSnapshot()) !== JSON.stringify({mossLayout:next.mossLayout,mossCharacterBoxes:next.mossCharacterBoxes});
+      if (layoutChanged) handleLayoutPointerCancel();
+      state = next;
+      if (layoutChanged) { selectedLayoutIndex = -1; layoutHistory.reset(layoutSnapshot()); }
+      if (!layoutDrag) publishedLayout = JSON.stringify(layoutSnapshot());
+      if (resolutionChanged && layoutDialog.open && layoutFit) fitLayoutCanvas();
+      if (!resolveModelCapabilities(state.model).mossLayout && layoutDialog.open) closeLayoutCanvas();
       favoriteStyles.clear();
       for (const styleId of state.favoriteStyleIds) favoriteStyles.add(styleId);
       renderMain();
@@ -2218,6 +2342,7 @@ export function mountCollectionConsole(container, options = {}) {
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      layoutResizeObserver?.disconnect();
       abortController.abort();
       if (dialog.open) dialog.close();
       if (layoutDialog.open) layoutDialog.close();
