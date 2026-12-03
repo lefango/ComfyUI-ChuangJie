@@ -1,5 +1,6 @@
 """创界 integration adapter; module copies are generated, never edited here."""
 from .modules.visual_save.nodes import VisualSaveImage as _VisualSaveImage
+from .modules.lora_manager.nodes import ChuangJieLoRAManager as _ChuangJieLoRAManager
 from .modules.unified.runtime import (UnifiedManager as _UnifiedManager, AssetLoader, LoRAStage,
     TriggerStage, PromptStage, EditImageStage, MaskCompositeStage, compile_prompt)
 from .modules.unified.core import (MANAGER, ASSET, PATCH, TRIGGERS, PROMPT_STAGE,
@@ -18,15 +19,21 @@ class UnifiedManager(_UnifiedManager):
     CATEGORY = "创界节点/模型工具"
 
 
+class ChuangJieLoRAManager(_ChuangJieLoRAManager):
+    CATEGORY = "创界节点/模型工具"
+
+
 NODE_CLASS_MAPPINGS = {"VisualSaveImage": VisualSaveImage,
+    "ChuangJieLoRAManager": ChuangJieLoRAManager,
     MANAGER: UnifiedManager, ASSET: AssetLoader, PATCH: LoRAStage, TRIGGERS: TriggerStage,
     PROMPT_STAGE: PromptStage, EDIT_IMAGE_STAGE: EditImageStage, MASK_COMPOSITE_STAGE: MaskCompositeStage}
 NODE_DISPLAY_NAME_MAPPINGS = {"VisualSaveImage": "创界保存图像",
+    "ChuangJieLoRAManager": "创界 LoRA 管理器",
     MANAGER: "创界集成控制台", ASSET: "一体节点 · 内部加载", PATCH: "一体节点 · 内部 LoRA",
     TRIGGERS: "一体节点 · 内部触发词", PROMPT_STAGE: "一体节点 · 内部提示词",
     EDIT_IMAGE_STAGE: "一体节点 · 内部图像编辑", MASK_COMPOSITE_STAGE: "一体节点 · 内部遮罩合成"}
 WEB_DIRECTORY = "./web"
-__version__ = "0.5.36"
+__version__ = "0.5.37"
 
 
 def _register():
