@@ -61,6 +61,38 @@ export function categoryRows(assets,categories=[]){
  return rows;
 }
 
+export function libraryPage(assets,categories=[],key='',query=''){
+ const shared=categories.filter(c=>c.scope==='lora'),lookup=new Map(shared.map(c=>[c.id,c]));
+ const rows=categoryRows(assets,categories),q=query.trim().toLowerCase();
+ const contains=a=>[a.name,a.note,a.path,a.cat,a.trigger].join(' ').toLowerCase().includes(q);
+ const isDirect=(a,id)=>(a.categories||[]).includes(id);
+ let current=key.startsWith('category:')?lookup.get(key.slice(9)):key.startsWith('direct:')?lookup.get(key.slice(7)):null;
+ if((key.startsWith('category:')||key.startsWith('direct:'))&&!current)key='categories';
+ const path=current?categoryPath(current.id,categories):[];
+ const sidebar=[{key:'',name:'全部 LoRA',count:assets.length},
+  {key:'uncategorized',name:'未分类 LoRA',count:assets.filter(a=>matchesCategory(a,'uncategorized',categories)).length},
+  {key:'categories',name:'全部分类',count:rows.filter(r=>r.depth===0&&r.key&&!['uncategorized'].includes(r.key)).length}];
+ const folder=c=>({...c,key:'category:'+c.id,count:assets.filter(a=>matchesCategory(a,'category:'+c.id,categories)).length});
+ let folders=[],items=[],directCount=0;
+ if(key==='categories'){
+  folders=shared.filter(c=>c.parent===null||!lookup.has(c.parent)).map(folder);
+  // Preserve navigability of malformed legacy parent cycles without recursing.
+  for(const c of shared)if(!categoryPath(c.id,categories).some(p=>folders.some(f=>f.id===p.id)))folders.push(folder(c));
+  folders.push(...rows.filter(r=>r.key.startsWith('legacy:')).map(r=>({...r,id:r.key,cover:null})));
+ }else if(current&&!key.startsWith('direct:')){
+  folders=shared.filter(c=>c.parent===current.id&&c.id!==current.id).map(folder);
+  directCount=assets.filter(a=>isDirect(a,current.id)).length;
+  if(!folders.length&&current.parent!==null)items=assets.filter(a=>matchesCategory(a,'category:'+current.id,categories));
+ }else items=assets.filter(a=>current?isDirect(a,current.id):matchesCategory(a,key,categories));
+ const folderPage=Boolean(key==='categories'||current&&!key.startsWith('direct:')&&(current.parent===null||folders.length));
+ folders=folders.filter(c=>!q||c.name.toLowerCase().includes(q)||assets.some(a=>matchesCategory(a,c.key,categories)&&contains(a)));
+ items=items.filter(contains);
+ const title=current?path.map(c=>c.name).join(' / ')+(key.startsWith('direct:')?' / 直属 LoRA':''):sidebar.find(r=>r.key===key)?.name||key.slice(7);
+ return {key,sidebar,folders,items,current,path,title,directCount,folderPage,
+  createParent:current?(path.length>1?path[0].id:current.id):null,
+  back:current?(key.startsWith('direct:')?'category:'+current.id:lookup.has(current.parent)?'category:'+current.parent:'categories'):key.startsWith('legacy:')?'categories':null};
+}
+
 export function reconcileLibrary(state,records,categories=[]){
  const paths=record=>record.categories.map(id=>categoryPath(id,categories));
  const incoming=new Map(records.map(record=>[record.file,{

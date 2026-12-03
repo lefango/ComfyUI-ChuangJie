@@ -135,6 +135,8 @@ class Store:
                     raise Invalid("父分类不存在或属于另一个库")
                 cursor = item["parent"]
             body = {"name": text(value.get("name"), "分类名称", 128, True), "scope": scope, "parent": parent}
+            # Older shared-library clients omit cover when renaming a category.
+            body["cover"] = self._cover(value["cover"]) if "cover" in value else cats.get(key, {}).get("cover")
             if any(c["id"] != key and c["parent"] == parent and c["scope"] == scope and c["name"] == body["name"] for c in cats.values()):
                 raise Invalid("同一目录已有同名分类")
             return self._put(db, "category", key, body, value.get("revision"))

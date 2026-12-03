@@ -1,5 +1,5 @@
 import {seeds} from './seeds.mjs';
-import {restoreState,serializeState,copyTriggers,moveEntry,setEnabled,assetFor,reconcileLibrary,categoryRows,matchesCategory} from './live_state.mjs';
+import {restoreState,serializeState,copyTriggers,moveEntry,setEnabled,assetFor,reconcileLibrary,categoryPath,libraryPage} from './live_state.mjs';
 import {client,PREFIX,libraryEvents,notifyLibraryChanged} from './library.mjs';
 import {markup} from './template.mjs';
 
@@ -9,6 +9,7 @@ export function mountView(root,initial,onChange,onResize){
  const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let data=restoreState(initial),disposed=false,filter='',editing=null,editingAsset=null,drag=null;
  let coverDraft,coverRequest=0,loadRequest=0,categories=[],copyTimer,busy=false;
+ let editingKind='lora',categoryParent=null,categoryChanged=false;
  const asset=id=>assetFor(data,id);
  const chain=()=>data.entries;
  function save(){if(!disposed)onChange(serializeState(data))}
@@ -16,6 +17,10 @@ export function mountView(root,initial,onChange,onResize){
  note.textContent='资料与创界集成控制台共享；启停、顺序和强度由当前节点保存。';
  const refresh=document.createElement('button');refresh.id='refreshLib';refresh.textContent='刷新资料';
  $('done').before(refresh);
+ const createCategory=document.createElement('button');createCategory.id='createCategory';createCategory.textContent='创建分类';
+ $('done').before(createCategory);
+ const navigation=document.createElement('nav');navigation.className='library-navigation';navigation.id='libraryNavigation';navigation.setAttribute('aria-label','分类导航');
+ $('search').before(navigation);
  const libraryStatus=document.createElement('small');libraryStatus.id='libraryStatus';libraryStatus.setAttribute('role','status');
  $('library').querySelector('.dialoghead').after(libraryStatus);
  const editStatus=document.createElement('small');editStatus.id='editStatus';editStatus.setAttribute('role','status');
@@ -45,14 +50,19 @@ export function mountView(root,initial,onChange,onResize){
  }
  function drawLibrary(){
   if(disposed)return;
-  const rows=categoryRows(data.assets,categories);if(!rows.some(row=>row.key===filter))filter='';
-  $('cats').innerHTML=rows.map(row=>'<button data-cat="'+escapeText(row.key)+'" class="'+(filter===row.key?'active':'')+'" aria-pressed="'+(filter===row.key)+'" style="padding-inline-start:'+Math.min(70,11+row.depth*18)+'px" title="'+escapeText(row.name)+'">'+(row.depth?'↳ ':'')+escapeText(row.name)+' <small>'+row.count+'</small></button>').join('');
-  const q=$('search').value.trim().toLowerCase();
-  $('wall').innerHTML=data.assets.map(a=>{
-   if(!matchesCategory(a,filter,categories)||![a.name,a.note,a.path,a.cat,a.trigger].join(' ').toLowerCase().includes(q))return '';
+  const page=libraryPage(data.assets,categories,filter,$('search').value);filter=page.key;
+  const active=filter===''?'':filter==='uncategorized'?'uncategorized':'categories';
+  $('cats').innerHTML=page.sidebar.map(row=>'<button data-cat="'+escapeText(row.key)+'" class="'+(active===row.key?'active':'')+'" aria-pressed="'+(active===row.key)+'">'+escapeText(row.name)+' <small>'+row.count+'</small></button>').join('');
+  const folderPage=page.folderPage;
+  navigation.innerHTML=(page.back!==null?'<button type="button" data-nav="'+escapeText(page.back)+'">返回上一级</button>':'')+'<strong>'+escapeText(page.title)+'</strong>'+(folderPage&&page.current&&page.directCount?'<button type="button" data-nav="direct:'+escapeText(page.current.id)+'">直属 LoRA ('+page.directCount+')</button>':'');
+  createCategory.title=page.createParent?'在当前模型分类下创建子分类':'创建模型分类';
+  $('search').placeholder=page.folders.length||filter==='categories'?'搜索分类或其中的 LoRA':'搜索名称、文件或备注';
+  const folderCards=page.folders.map(c=>'<article class="item category-item" data-category="'+escapeText(c.key)+'"><button type="button" class="pick" data-act="open-category">'+photo(null,c.cover||null)+'<span class="caption"><strong class="name" title="'+escapeText(c.name)+'">'+escapeText(c.name)+'</strong><small>'+c.count+' 项 LoRA</small></span></button>'+(c.key.startsWith('category:')?'<button type="button" class="textbtn" data-act="edit-category">编辑分类</button>':'')+'</article>').join('');
+  const itemCards=page.items.map(a=>{
    const current=chain().find(i=>i.id===a.id),added=Boolean(current?.on);
    return '<article class="item '+(added?'selected':'')+'" data-id="'+escapeText(a.id)+'"><button class="pick" data-act="add" aria-disabled="'+added+'">'+photo(a.id)+'<span class="caption"><strong class="name">'+escapeText(a.name)+'</strong><small>'+escapeText(missingText(a)||a.cat)+'　'+(added?'✓ 已启用':'＋ 启用')+'</small></span></button><button class="textbtn" data-act="edit">编辑资料</button><button type="button" class="library-switch" data-act="switch" role="switch" aria-label="启用 '+escapeText(a.name)+'" aria-checked="'+added+'"><span>'+(added?'已启用':'已关闭')+'</span><i aria-hidden="true"></i></button></article>';
-  }).join('')||'<p class="empty">没有匹配的 LoRA</p>';
+  }).join('');
+  $('wall').innerHTML=folderCards+itemCards||'<p class="empty">'+(folderPage?'暂无匹配的分类，可点击「创建分类」添加'+(page.directCount?'；已有条目可通过「直属 LoRA」查看':''):'没有匹配的 LoRA')+'</p>';
  }
  async function reload(refresh=false){
   const request=++loadRequest;feedback('正在读取资料…');
@@ -66,23 +76,55 @@ export function mountView(root,initial,onChange,onResize){
  }
  const onLibraryChanged=()=>reload();libraryEvents.addEventListener('changed',onLibraryChanged);
  refresh.onclick=()=>reload(true);
+ function editorMode(kind){
+  editingKind=kind;
+  for(const id of ['category','subcategory','notes','trigger'])$(id).closest('label').hidden=kind==='category';
+  $('editTitle').textContent=kind==='category'?(editingAsset?'编辑分类':'创建分类'):'编辑资料';
+  $('editForm').querySelector('.primary').textContent=kind==='category'?'保存分类':'保存资料';
+  $('displayName').maxLength=kind==='category'?128:256;
+ }
+ function categoryOptions(selected){
+  const path=categoryPath(selected,categories),parent=path[0];
+  $('category').innerHTML='<option value="">未分类 LoRA</option>'+categories.filter(c=>c.scope==='lora'&&(c.parent===null||!categories.some(p=>p.scope==='lora'&&p.id===c.parent))).map(c=>'<option value="'+escapeText(c.id)+'">'+escapeText(c.name)+'</option>').join('');
+  if(parent&&!Array.from($('category').options).some(o=>o.value===parent.id))$('category').add(new Option(parent.name,parent.id));
+  if(selected&&!parent)$('category').add(new Option('原分类（保留原归属）',selected));
+  $('category').value=parent?.id||selected;
+  updateSubcategories(selected);
+ }
  function edit(id){
   editing=id;editingAsset=structuredClone(asset(id));coverRequest++;coverDraft=editingAsset.cover;
+  editorMode('lora');
+  categoryChanged=false;
   $('coverPreview').innerHTML=photo(id);$('coverStatus').textContent='';editStatus.textContent='';reloadDraft.hidden=true;
   $('editForm').querySelector('.primary').disabled=false;
   $('filename').textContent=editingAsset.legacy?'第 2 批示例，尚未关联真实 LoRA':editingAsset.path;
-  $('trigger').value=editingAsset.trigger;$('displayName').value=editingAsset.name;$('notes').value=editingAsset.note;$('category').value=editingAsset.modelCat??(editingAsset.cat==='未分类'?'':editingAsset.cat);
-  $('subcategory').value=editingAsset.subcat||'';
-  $('displayName').maxLength=256;$('notes').maxLength=32000;$('category').maxLength=128;
-  $('options').innerHTML=[...new Set(categories.filter(c=>c.scope==='lora'&&c.parent===null).map(c=>c.name))].map(cat=>'<option value="'+escapeText(cat)+'">').join('');
-  updateSubcategories();
+  $('trigger').value=editingAsset.trigger;$('displayName').value=editingAsset.name;$('notes').value=editingAsset.note;
+  $('notes').maxLength=32000;
+  categoryOptions(editingAsset.categories?.[0]||(editingAsset.legacy&&editingAsset.cat!=='未分类'?'legacy:'+editingAsset.cat:''));
   $('editor').showModal();
  }
- function updateSubcategories(){
-  const parent=categories.find(c=>c.scope==='lora'&&c.parent===null&&c.name===$('category').value.trim());
-  $('suboptions').innerHTML=categories.filter(c=>c.scope==='lora'&&parent&&c.parent===parent.id).map(c=>'<option value="'+escapeText(c.name)+'">').join('');
+ function updateSubcategories(selected=''){
+  const parent=$('category').value;
+  const options=categories.filter(c=>c.scope==='lora'&&c.id!==parent&&categoryPath(c.id,categories)[0]?.id===parent);
+  $('subcategory').innerHTML='<option value="">不选子分类（直属当前分类）</option>'+options.map(c=>'<option value="'+escapeText(c.id)+'">'+escapeText(categoryPath(c.id,categories).slice(1).map(p=>p.name).join(' / '))+'</option>').join('');
+  $('subcategory').disabled=!parent||!options.length;
+  $('subcategory').value=options.some(c=>c.id===selected)?selected:'';
  }
- $('category').oninput=updateSubcategories;
+ $('category').onchange=()=>{categoryChanged=true;updateSubcategories()};
+ $('subcategory').onchange=()=>{categoryChanged=true};
+ function editCategory(id=null){
+  const category=id?categories.find(c=>c.scope==='lora'&&c.id===id):null;
+  if(id&&!category){feedback('分类已不存在，请刷新资料');return}
+  editing=id;editingAsset=category?structuredClone(category):null;
+  categoryParent=category?category.parent:libraryPage(data.assets,categories,filter).createParent;
+  editorMode('category');coverRequest++;coverDraft=category?.cover||null;
+  $('coverPreview').innerHTML=photo(null,coverDraft);$('coverStatus').textContent='';editStatus.textContent='';reloadDraft.hidden=true;
+  $('displayName').value=category?.name||'';
+  $('filename').textContent=categoryParent?'上级分类：'+categoryPath(categoryParent,categories).map(c=>c.name).join(' / '):'模型分类';
+  $('editForm').querySelector('.primary').disabled=false;$('editor').showModal();$('displayName').focus();
+ }
+ createCategory.onclick=()=>editCategory();
+ $('removeCover').onclick=()=>{if(busy)return;coverRequest++;coverDraft=null;$('coverPreview').innerHTML=photo(null,null);$('coverStatus').textContent='保存后移除封面';$('editForm').querySelector('.primary').disabled=false};
  $('chooseCover').onclick=()=>$('coverFile').click();
  $('coverFile').onchange=async event=>{
   const file=event.target.files[0];event.target.value='';if(!file||busy)return;
@@ -103,14 +145,15 @@ export function mountView(root,initial,onChange,onResize){
  $('cancel').onclick=()=>{if(!busy)$('editor').close()};
  reloadDraft.onclick=async()=>{
   if(disposed||busy)return;
-  const original=editingAsset;busy=true;reloadDraft.disabled=true;
+  const original=editingAsset,selected=$('subcategory').value||$('category').value;busy=true;reloadDraft.disabled=true;
   $('cancel').disabled=true;$('editForm').querySelector('.primary').disabled=true;
   try{
    const loaded=await reload(true);
    if(disposed||editingAsset!==original||!$('editor').open)return;
-   const latest=asset(editing);
+   const latest=editingKind==='category'?categories.find(c=>c.scope==='lora'&&c.id===editing):asset(editing);
    if(!loaded||!latest||latest.missing){editStatus.textContent='未能读取最新资料，草稿已保留，请稍后重试。';return}
    editingAsset=structuredClone(latest);reloadDraft.hidden=true;
+   if(editingKind==='lora')categoryOptions(categoryChanged?selected:latest.categories?.[0]||'');
    editStatus.textContent='已读取最新资料，草稿已保留；再次保存将以当前表单覆盖该条资料。';
   }finally{
    busy=false;if(!disposed){reloadDraft.disabled=false;$('cancel').disabled=false;$('editForm').querySelector('.primary').disabled=false}
@@ -118,24 +161,35 @@ export function mountView(root,initial,onChange,onResize){
  };
  $('editForm').onsubmit=async event=>{
   event.preventDefault();if(busy)return;
-  const draft={name:$('displayName').value.trim(),cat:$('category').value.trim(),subcat:$('subcategory').value.trim(),note:$('notes').value.trim(),trigger:$('trigger').value.trim(),cover:coverDraft};
+  const draft={name:$('displayName').value.trim(),categoryId:$('subcategory').value||$('category').value,categoryChanged,note:$('notes').value.trim(),trigger:$('trigger').value.trim(),cover:coverDraft,parent:categoryParent};
   if(!draft.name)return;
-  if(draft.subcat&&!draft.cat){editStatus.textContent='请先填写分类，再填写子分类';return}
   busy=true;$('cancel').disabled=true;$('editForm').querySelector('.primary').disabled=true;editStatus.textContent='正在保存…';
   try{
-   if(editingAsset.legacy){Object.assign(asset(editing),draft,{modelCat:draft.cat,cat:[draft.cat,draft.subcat].filter(Boolean).join(' / ')||'未分类'});save()}
+   if(editingKind==='category'){
+    const saved=await client.saveCategory(editingAsset,draft,categories);
+    const index=categories.findIndex(c=>c.id===saved.id);if(index<0)categories.push(saved);else categories[index]=saved;
+    notifyLibraryChanged();
+   }
+   else if(editingAsset.legacy){
+    const path=categoryPath(draft.categoryId,categories),cat=path.length?path.map(c=>c.name).join(' / '):draft.categoryId.startsWith('legacy:')?editingAsset.cat:'未分类';
+    Object.assign(asset(editing),{name:draft.name,note:draft.note,trigger:draft.trigger,cover:draft.cover,cat,modelCat:path[0]?.name||'',subcat:path.slice(1).map(c=>c.name).join(' / '),categories:path.length?[draft.categoryId]:[]});save();
+   }
    else{await client.save(editingAsset,draft,categories);notifyLibraryChanged()}
    if(disposed)return;
    $('editor').close();render();if($('library').open)drawLibrary();
-  }catch(error){if(!disposed){editStatus.textContent=error.message;reloadDraft.hidden=error.status!==409}}
+  }catch(error){if(!disposed){editStatus.textContent=error.message;reloadDraft.hidden=![400,409].includes(error.status)}}
   finally{busy=false;if(!disposed){$('cancel').disabled=false;$('editForm').querySelector('.primary').disabled=false}}
  };
  $('openLib').onclick=()=>{drawLibrary();$('library').showModal();$('search').focus();reload()};
  $('done').onclick=()=>$('library').close();$('search').oninput=drawLibrary;
- $('cats').onclick=event=>{const button=event.target.closest('[data-cat]');if(button){filter=button.dataset.cat;drawLibrary();$('wall').scrollTop=0}};
+ function navigate(key){filter=key;$('search').value='';drawLibrary();$('wall').scrollTop=0}
+ $('cats').onclick=event=>{const button=event.target.closest('[data-cat]');if(button)navigate(button.dataset.cat)};
+ navigation.onclick=event=>{const button=event.target.closest('[data-nav]');if(button)navigate(button.dataset.nav)};
  $('wall').onclick=event=>{
   const button=event.target.closest('[data-act]');if(!button)return;
   const id=button.closest('article').dataset.id,action=button.dataset.act;
+  if(action==='open-category')return navigate(button.closest('article').dataset.category);
+  if(action==='edit-category')return editCategory(button.closest('article').dataset.category.slice(9));
   if(action==='edit')return edit(id);
   const current=chain().find(i=>i.id===id);if(action!=='switch'&&current?.on)return;
   const enabled=action==='switch'?!current?.on:true;

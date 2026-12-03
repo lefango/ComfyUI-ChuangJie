@@ -1,6 +1,6 @@
 {
   "name": "ComfyUI-ChuangJie",
-  "version": "0.5.39",
+  "version": "0.5.40",
   "modules": [
     {
       "id": "visual_save",
@@ -19,7 +19,7 @@
     },
     {
       "id": "unified",
-      "version": "0.2.35",
+      "version": "0.2.36",
       "version_file": "core.py",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console",
       "python": [
@@ -99,7 +99,7 @@
     },
     {
       "id": "lora_manager",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager",
       "python": [
         "backend.py",
@@ -128,16 +128,16 @@
   "files": [
     {
       "path": "__init__.py",
-      "sha256": "d2fa1145ed0e89657ca3e36645b5863ea81044e148b025d44994b2d99139eafb",
+      "sha256": "e4c52adfa25ea086bc75742ff67a5fce2ec65125d0aaf6b6f1bd9fc9421463e3",
       "source": "主插件/源码/runtime/__init__.py",
-      "source_sha256": "d2fa1145ed0e89657ca3e36645b5863ea81044e148b025d44994b2d99139eafb",
+      "source_sha256": "e4c52adfa25ea086bc75742ff67a5fce2ec65125d0aaf6b6f1bd9fc9421463e3",
       "transform": "copy"
     },
     {
       "path": "README.md",
-      "sha256": "321843f05ca0744a02fc42aa57bc431d0f140e8cf1aa1f4088bb9b38c780ebf0",
+      "sha256": "9c404fe7ab1d1155fe62ce6977e59381e7d23d3ed7c2d625b1eccfc7cd79b888",
       "source": "主插件/源码/runtime/README.md",
-      "source_sha256": "321843f05ca0744a02fc42aa57bc431d0f140e8cf1aa1f4088bb9b38c780ebf0",
+      "source_sha256": "9c404fe7ab1d1155fe62ce6977e59381e7d23d3ed7c2d625b1eccfc7cd79b888",
       "transform": "copy"
     },
     {
@@ -219,9 +219,9 @@
     },
     {
       "path": "modules/unified/core.py",
-      "sha256": "6e29603c004c056ee8d54298ad2ab2510c910c828d6e8b1c5392d0fe178e24f1",
+      "sha256": "29aa9c9e41237858f1e377fe368329498944b4a760f6e6a5d6d74c71bac0b48a",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/core.py",
-      "source_sha256": "6e29603c004c056ee8d54298ad2ab2510c910c828d6e8b1c5392d0fe178e24f1",
+      "source_sha256": "29aa9c9e41237858f1e377fe368329498944b4a760f6e6a5d6d74c71bac0b48a",
       "transform": "copy"
     },
     {
@@ -310,9 +310,9 @@
     },
     {
       "path": "modules/unified/lora/storage.py",
-      "sha256": "e45b6118e47078d1536ea47861a314e25bc6a1e9de3d012a5c282fe6268508ea",
+      "sha256": "413468595461a341b5d9d443187114ccce70c24d3fa6bbcdce42b56733ba2bb1",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/lora/storage.py",
-      "source_sha256": "e45b6118e47078d1536ea47861a314e25bc6a1e9de3d012a5c282fe6268508ea",
+      "source_sha256": "413468595461a341b5d9d443187114ccce70c24d3fa6bbcdce42b56733ba2bb1",
       "transform": "copy"
     },
     {
@@ -498,189 +498,189 @@
       "transform": "copy"
     },
     {
-      "path": "web/unified-v0.2.35/lora/manager.css",
+      "path": "web/unified-v0.2.36/lora/manager.css",
       "sha256": "fb269c6920f5f9eca5f5006f69a053b81e14f14ba524bc4dc82c64a2f032970d",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/lora/manager.css",
       "source_sha256": "fb269c6920f5f9eca5f5006f69a053b81e14f14ba524bc4dc82c64a2f032970d",
       "transform": "copy"
     },
     {
-      "path": "web/unified-v0.2.35/lora/manager.mjs",
+      "path": "web/unified-v0.2.36/lora/manager.mjs",
       "sha256": "c2172963e2dcd50c54a5eb3adc57c2d08d52d2159929fd91f2e6702e46122f02",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/lora/manager.js",
       "source_sha256": "531582fcdc5b8b5bdc2799420beeb3bac6c693a716d976493cbd657ce3d72c8f",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/lora/state.mjs",
+      "path": "web/unified-v0.2.36/lora/state.mjs",
       "sha256": "1d003cf47b3040548386e6eb6b49a5fc2963db62227fefa7a146f8bba1466414",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/lora/state.js",
       "source_sha256": "1d003cf47b3040548386e6eb6b49a5fc2963db62227fefa7a146f8bba1466414",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/lora/tree.mjs",
+      "path": "web/unified-v0.2.36/lora/tree.mjs",
       "sha256": "f6e3ce26ee9413c78774fbda21980233f40e220524428b3334a77e88f40db4b7",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/lora/tree.js",
       "source_sha256": "f6e3ce26ee9413c78774fbda21980233f40e220524428b3334a77e88f40db4b7",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35.js",
-      "sha256": "b5d15c9d9819c5d81c83b45ceee5b5c3e64320297318a4f8d9929395ca95f136",
+      "path": "web/unified-v0.2.36.js",
+      "sha256": "6fd625634b2c8b793b764d5991393f5f251906fab696cf456debd3dbfe5700a8",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/main.js",
       "source_sha256": "cb2e2037672ec727a70fc4db347652a17b6742211a17ae306588b431c468d32e",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/node-shell.mjs",
+      "path": "web/unified-v0.2.36/node-shell.mjs",
       "sha256": "91b2b2978866ef18af875d28b989b6bcc27a2e056889b6679d1227716944f735",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/node-shell.js",
       "source_sha256": "91b2b2978866ef18af875d28b989b6bcc27a2e056889b6679d1227716944f735",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/collection-console-adapter.mjs",
+      "path": "web/unified-v0.2.36/collection-console-adapter.mjs",
       "sha256": "9ba35315efc7184deaa17b7cf1d4822390d7dde3a1e046eea37e1415ecb51f46",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/collection-console-adapter.js",
       "source_sha256": "9ba35315efc7184deaa17b7cf1d4822390d7dde3a1e046eea37e1415ecb51f46",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/preview-events.mjs",
+      "path": "web/unified-v0.2.36/preview-events.mjs",
       "sha256": "30f2c2ad4d887068768fea27c5334cd129c7767e625d7dabb26ff587d420ee93",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/preview-events.js",
       "source_sha256": "30f2c2ad4d887068768fea27c5334cd129c7767e625d7dabb26ff587d420ee93",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/collection-console/collection-console.mjs",
+      "path": "web/unified-v0.2.36/collection-console/collection-console.mjs",
       "sha256": "7c3a25fbdf332b03b0cc9de08f638b31abb4c1c49caa90811148dc80dd142139",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/collection-console/collection-console.js",
       "source_sha256": "2efd3c8223c9d553dc8ad226f407d1584681e05194fae643c8c5e9eff27582ef",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/collection-console/layout-geometry.mjs",
+      "path": "web/unified-v0.2.36/collection-console/layout-geometry.mjs",
       "sha256": "5c5d0d6c5c9e564bd4be30210bcc474e48e01e628da912d1459f757bb33b4e72",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/collection-console/layout-geometry.js",
       "source_sha256": "5c5d0d6c5c9e564bd4be30210bcc474e48e01e628da912d1459f757bb33b4e72",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/collection-console/collection-console.css",
+      "path": "web/unified-v0.2.36/collection-console/collection-console.css",
       "sha256": "fb498d1aa7077102df228f2c7334d34969b24383cf87cf4dcfa19f624419d2a7",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/collection-console/collection-console.css",
       "source_sha256": "fb498d1aa7077102df228f2c7334d34969b24383cf87cf4dcfa19f624419d2a7",
       "transform": "copy"
     },
     {
-      "path": "web/unified-v0.2.35/collection-console/state.mjs",
+      "path": "web/unified-v0.2.36/collection-console/state.mjs",
       "sha256": "3dcdf71de3a4f5f24fedb2c3595be5ea3df98474376667a9afb4b7d037d07a36",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/collection-console/state.js",
       "source_sha256": "e999205da27e085c22559f697f72e6bd79fb5512c8cf5115d7b8a21ca8c3b356",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/collection-console/assets/ink-mountains.webp",
+      "path": "web/unified-v0.2.36/collection-console/assets/ink-mountains.webp",
       "sha256": "d393af438409751069429847109f78747f5ab2953d2d77853280ae2444496ec1",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/collection-console/assets/ink-mountains.webp",
       "source_sha256": "d393af438409751069429847109f78747f5ab2953d2d77853280ae2444496ec1",
       "transform": "copy"
     },
     {
-      "path": "web/unified-v0.2.35/manager.mjs",
+      "path": "web/unified-v0.2.36/manager.mjs",
       "sha256": "1c4075f0b99bc5ece3230b3f582259dabbfe8c5d299c5213ec3cea7e6b90df0e",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/manager.js",
       "source_sha256": "efc7904aa6cfaa556d82665c6f9462dcc0577e07f3234ac967cc1ce8001b5537",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/state.mjs",
+      "path": "web/unified-v0.2.36/state.mjs",
       "sha256": "2220956d219d6c6e84fe7e4a917a49b52b70e60dba4dea09544a6f0d28a1c6f6",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/state.js",
       "source_sha256": "2220956d219d6c6e84fe7e4a917a49b52b70e60dba4dea09544a6f0d28a1c6f6",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/style.css",
+      "path": "web/unified-v0.2.36/style.css",
       "sha256": "1a8ac72006aee7cd820fad41ab9a74f7aa936a9c685e8eb30dee6672c1cd620b",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/style.css",
       "source_sha256": "1a8ac72006aee7cd820fad41ab9a74f7aa936a9c685e8eb30dee6672c1cd620b",
       "transform": "copy"
     },
     {
-      "path": "web/unified-v0.2.35/sampler-seed.mjs",
+      "path": "web/unified-v0.2.36/sampler-seed.mjs",
       "sha256": "b2d3d314e39919fa595483deb1731793daaf0e3a0b841281f3483e927e391221",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/sampler-seed.js",
       "source_sha256": "b2d3d314e39919fa595483deb1731793daaf0e3a0b841281f3483e927e391221",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/image-editor.mjs",
+      "path": "web/unified-v0.2.36/image-editor.mjs",
       "sha256": "3f0d1757237eff1fb95dd3e79f4d7412584fa2e5a44999cc61414d5887804dc0",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/image-editor.js",
       "source_sha256": "3f0d1757237eff1fb95dd3e79f4d7412584fa2e5a44999cc61414d5887804dc0",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/image-editor.css",
+      "path": "web/unified-v0.2.36/image-editor.css",
       "sha256": "021c0a24cf9ad7ae2e4270d716d1ef9359c9cf0c0e6269a7d1746ebc1c3d0848",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/image-editor.css",
       "source_sha256": "021c0a24cf9ad7ae2e4270d716d1ef9359c9cf0c0e6269a7d1746ebc1c3d0848",
       "transform": "copy"
     },
     {
-      "path": "web/unified-v0.2.35/prompt/index.mjs",
+      "path": "web/unified-v0.2.36/prompt/index.mjs",
       "sha256": "f885cefad2fc75c2b70f503e6f74be3cdd5e09ffc38e7a12c10a0a202cbbef2a",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/prompt/index.js",
       "source_sha256": "455a826d63255c381fc207c259202134607f4158b9cef14f6e63a1377b6a674b",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/prompt/cover.mjs",
+      "path": "web/unified-v0.2.36/prompt/cover.mjs",
       "sha256": "22d969470620dfa59691efb1efa1d2a354ab99586fe339458adfe4ab78b40e29",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/prompt/cover.js",
       "source_sha256": "22d969470620dfa59691efb1efa1d2a354ab99586fe339458adfe4ab78b40e29",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/prompt/node.mjs",
+      "path": "web/unified-v0.2.36/prompt/node.mjs",
       "sha256": "9d595ab1a62e66013f007be391c78da6c3003a9583b8ffb407104ab59aeb90d5",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/prompt/node.js",
       "source_sha256": "2800ddffbc45df57fd4e8ea9c6ef0e6ede6ff01c901793b7c28e21e3fbb169ba",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/prompt/state.mjs",
+      "path": "web/unified-v0.2.36/prompt/state.mjs",
       "sha256": "36bf5e224ebdee2c2322307cf2fd768bbe6adef786ee6b9f2f8fe8c1aa1f39ec",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/prompt/state.js",
       "source_sha256": "36bf5e224ebdee2c2322307cf2fd768bbe6adef786ee6b9f2f8fe8c1aa1f39ec",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/prompt/ui.mjs",
+      "path": "web/unified-v0.2.36/prompt/ui.mjs",
       "sha256": "e21cb395c2ce7cd798cfa7f7d00959bdf8cabeb8a71b60b5cb4455377ba21830",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/prompt/ui.js",
       "source_sha256": "9b3f0259d439116e0b51fd0a15b1d676f3e66a574f81acc8ef14303f0b167475",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/prompt/styles.mjs",
+      "path": "web/unified-v0.2.36/prompt/styles.mjs",
       "sha256": "acd146b5e63fd3ac82af2d85c53547411b0a9ad84714e162b4628e8dc32e6e23",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/prompt/styles.js",
       "source_sha256": "4d2816c372237ff352ba6babd5b902c488e1780eb09ccec14ef1e44ca582fbcb",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/prompt/resolution.mjs",
+      "path": "web/unified-v0.2.36/prompt/resolution.mjs",
       "sha256": "9dd3d57aa9146e044b8e593e2277ded6ddd1ac79507f979a9a90dd7cbec61127",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/prompt/resolution.js",
       "source_sha256": "05a60a9c127d78962fc3a3d6d245fc2061111dc90647c8e3868223eb5baa4132",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/unified-v0.2.35/prompt/style.css",
+      "path": "web/unified-v0.2.36/prompt/style.css",
       "sha256": "99d0e479d812b56dcd27c3bc8ea70dd270c1f2aa98c0cd621dade74829b2eac0",
       "source": "模块节点/创界集成控制台节点开发/源码/ComfyUI-ChuangJie-Integrated-Console/web/prompt/style.css",
       "source_sha256": "99d0e479d812b56dcd27c3bc8ea70dd270c1f2aa98c0cd621dade74829b2eac0",
@@ -715,101 +715,101 @@
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.2/covers/1441974231531-c6227db76b6e.jpg",
+      "path": "web/lora_manager-v0.1.3/covers/1441974231531-c6227db76b6e.jpg",
       "sha256": "b755eeb050e202c9b8e48e73664b2c66295e140c3108d17b6c8eaf2d9d9edd08",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/covers/1441974231531-c6227db76b6e.jpg",
       "source_sha256": "b755eeb050e202c9b8e48e73664b2c66295e140c3108d17b6c8eaf2d9d9edd08",
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.2/covers/1464822759023-fed622ff2c3b.jpg",
+      "path": "web/lora_manager-v0.1.3/covers/1464822759023-fed622ff2c3b.jpg",
       "sha256": "84c77a2454a48a85fa677252b04d7fe1b127ce4dcd4a127e3a79d84c50e25460",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/covers/1464822759023-fed622ff2c3b.jpg",
       "source_sha256": "84c77a2454a48a85fa677252b04d7fe1b127ce4dcd4a127e3a79d84c50e25460",
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.2/covers/1470770841072-f978cf4d019e.jpg",
+      "path": "web/lora_manager-v0.1.3/covers/1470770841072-f978cf4d019e.jpg",
       "sha256": "4dd63c20e2f9de52a28c59cfe12255810156d9034ad8cccda494ecd98e685f34",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/covers/1470770841072-f978cf4d019e.jpg",
       "source_sha256": "4dd63c20e2f9de52a28c59cfe12255810156d9034ad8cccda494ecd98e685f34",
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.2/covers/1518837695005-2083093ee35b.jpg",
+      "path": "web/lora_manager-v0.1.3/covers/1518837695005-2083093ee35b.jpg",
       "sha256": "9e98ba482ecc405b794785e8575fd9d493d8ac94c280be0be0ebd76a0f5e3ec1",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/covers/1518837695005-2083093ee35b.jpg",
       "source_sha256": "9e98ba482ecc405b794785e8575fd9d493d8ac94c280be0be0ebd76a0f5e3ec1",
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.2/covers/1519608487953-e999c86e7455.jpg",
+      "path": "web/lora_manager-v0.1.3/covers/1519608487953-e999c86e7455.jpg",
       "sha256": "0b80c7d8426bbec52584bc8d1af66256dd72ee788033e857b659a1fbbc7ea270",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/covers/1519608487953-e999c86e7455.jpg",
       "source_sha256": "0b80c7d8426bbec52584bc8d1af66256dd72ee788033e857b659a1fbbc7ea270",
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.2/covers/1519681393784-d120267933ba.jpg",
+      "path": "web/lora_manager-v0.1.3/covers/1519681393784-d120267933ba.jpg",
       "sha256": "3a510ac0445beb309b922890fdcd4fac1b80d1f6b1a5bb3b277178d4e4548460",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/covers/1519681393784-d120267933ba.jpg",
       "source_sha256": "3a510ac0445beb309b922890fdcd4fac1b80d1f6b1a5bb3b277178d4e4548460",
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.2/labels.mjs",
+      "path": "web/lora_manager-v0.1.3/labels.mjs",
       "sha256": "9b53ce8cc4ab9c2936621a0353afd25adca1cfd9d759f31ef288ba5060b0a747",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/labels.js",
       "source_sha256": "9b53ce8cc4ab9c2936621a0353afd25adca1cfd9d759f31ef288ba5060b0a747",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.2/library.mjs",
-      "sha256": "ba8fcd478d2708cd9ace3994c5d0c63c0cc2e7f31ae16db2f86c16db4e6d2e05",
+      "path": "web/lora_manager-v0.1.3/library.mjs",
+      "sha256": "7bacf4606431572f7149d41cef6bc0db47c87f60db8a2f77909a7c54e383ed0a",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/library.js",
-      "source_sha256": "ba8fcd478d2708cd9ace3994c5d0c63c0cc2e7f31ae16db2f86c16db4e6d2e05",
+      "source_sha256": "7bacf4606431572f7149d41cef6bc0db47c87f60db8a2f77909a7c54e383ed0a",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.2/live_state.mjs",
-      "sha256": "407d7421a417dbc9969abcbf8d768d143fa888f8520ef9784c820b466cc17004",
+      "path": "web/lora_manager-v0.1.3/live_state.mjs",
+      "sha256": "9f152ec6694a4d7796b67259fc3ff6f0f5951ce3da24c9444e1efdc595459792",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/live_state.js",
-      "source_sha256": "72e54893a8c195ca8e021115c8c96b942440a6796ecc3c1d566b0a489fec2084",
+      "source_sha256": "ee63d33d8083ec00483f40d5e86a05a253f857833455460359b536fd48d1e807",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.2.js",
-      "sha256": "9ba590f7842c176e496c2db92184c69fcd532d6da871efea67b3ddeee3a16a06",
+      "path": "web/lora_manager-v0.1.3.js",
+      "sha256": "3573a6e8baa7ec90274d0af050b1827af2693fc31abe04a786d6c99b13997458",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/main.js",
       "source_sha256": "5556991f58727543b1fbe1e855c735826bd65d134bc154cef5fac28345dac064",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.2/seeds.mjs",
+      "path": "web/lora_manager-v0.1.3/seeds.mjs",
       "sha256": "b2a9abd5cedea4b5e411bdc3b2552036065c082b307d976a5462df5a4b5a7ecb",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/seeds.js",
       "source_sha256": "b2a9abd5cedea4b5e411bdc3b2552036065c082b307d976a5462df5a4b5a7ecb",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.2/state.mjs",
+      "path": "web/lora_manager-v0.1.3/state.mjs",
       "sha256": "9bbb84fccbb6470e7bd449c14f4c45bf5d4d68ea357ce0203014a87b1bda54be",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/state.js",
       "source_sha256": "1298c574632363d354b1bba6948c50c9d689da426a1bcb0f5c800cbd53195ea0",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.2/template.mjs",
-      "sha256": "5770a00511719f067b3e4a96b9950e46036a4413a346edab98d0cc608620bfd9",
+      "path": "web/lora_manager-v0.1.3/template.mjs",
+      "sha256": "1cfa07258e15a3fddb7a7f670117f396e65316bdbe13a0f45f4ed153ff0a36ee",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/template.js",
-      "source_sha256": "5770a00511719f067b3e4a96b9950e46036a4413a346edab98d0cc608620bfd9",
+      "source_sha256": "1cfa07258e15a3fddb7a7f670117f396e65316bdbe13a0f45f4ed153ff0a36ee",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.2/view.mjs",
-      "sha256": "87293aa0300372c62354e2758d058f4c3f210522e2cd34470019414f2bcd3a84",
+      "path": "web/lora_manager-v0.1.3/view.mjs",
+      "sha256": "34c219ac925e23d5ad41bd0e348dc27da7ebab42baa88c0b7bff5ed40ac9353c",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/view.js",
-      "source_sha256": "5b567c94c66f32b3ec9af17075d855c4ca4dc3a3ad6ea9db7c26c8d45f9fe894",
+      "source_sha256": "6b5e58f1d3e27399421ef4b19241ce6a7b1a02de36d0e34c056d03e9545724c8",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     }
   ]

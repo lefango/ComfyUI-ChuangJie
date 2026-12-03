@@ -11,6 +11,15 @@ export function createClient(fetcher=(...args)=>fetch(...args)){
   return body;
  }
  const post=(path,body)=>request(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ async function uploadCover(cover){
+  if(typeof cover==='string'&&cover.startsWith('data:')){
+   const match=/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(cover);
+   if(!match)throw Error('封面格式无效，请重新选择');
+   const bytes=Uint8Array.from(atob(match[2]),char=>char.charCodeAt(0));
+   return (await request('/covers',{method:'POST',headers:{'Content-Type':match[1]},body:bytes})).cover;
+  }
+  return cover||null;
+ }
  async function readLibrary(refresh=false){
    const items=[],seen=new Set();let categories=[],offset=0,total=null;
    do{
@@ -42,6 +51,14 @@ export function createClient(fetcher=(...args)=>fetch(...args)){
   async save(asset,draft,categories){
    if(draft.name.length>256||draft.note.length>32000||draft.trigger.length>8192)throw Error('共享资料限名称 256、备注 32000、触发词 8192 字符；当前输入已保留。');
    let selected=[...(asset.categories||[])];
+   if(Object.hasOwn(draft,'categoryId')){
+    const id=draft.categoryId;
+    const changed=Object.hasOwn(draft,'categoryChanged')?draft.categoryChanged:id!==(asset.categories?.[0]||'');
+    if(changed){
+     if(id&&!categories.some(c=>c.scope==='lora'&&c.id===id))throw Object.assign(Error('所选分类已不存在，请读取最新资料后重新选择'),{status:400});
+     selected=id?[id]:[];
+    }
+   }else{
    const hierarchical=Object.hasOwn(draft,'subcat');
    const model=draft.cat.trim(),style=hierarchical?draft.subcat.trim():'';
    const changed=hierarchical?(model!==(asset.modelCat??(asset.cat==='未分类'?'':asset.cat))||style!==(asset.subcat||'')):draft.cat!==asset.cat;
@@ -60,17 +77,19 @@ export function createClient(fetcher=(...args)=>fetch(...args)){
      selected=[category.id];
     }
    }
-   let cover=draft.cover;
-   if(typeof cover==='string'&&cover.startsWith('data:')){
-    const match=/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(cover);
-    if(!match)throw Error('封面格式无效，请重新选择');
-    const bytes=Uint8Array.from(atob(match[2]),char=>char.charCodeAt(0));
-    const uploaded=await request('/covers',{method:'POST',headers:{'Content-Type':match[1]},body:bytes});
-    cover=uploaded.cover;
    }
+   const cover=await uploadCover(draft.cover);
    return post('/lora',{file:asset.file,name:draft.name,notes:draft.note,trigger:draft.trigger,
     categories:selected,cover:cover||null,revision:asset.revision,
     strength_model:asset.defaultModel??1,strength_clip:asset.defaultClip??1});
+  },
+  async saveCategory(category,draft,categories=[]){
+   const name=draft.name.trim(),parent=category?category.parent:(draft.parent??null);
+   if(!name||name.length>128)throw Error('分类名称须为 1 至 128 字符');
+   if(parent!==null&&!categories.some(c=>c.scope==='lora'&&c.id===parent))throw Error('上级分类已不存在，请刷新后重试');
+   if(categories.some(c=>c.scope==='lora'&&c.parent===parent&&c.name===name&&c.id!==category?.id))throw Error('同一目录已有同名分类，请使用其他名称');
+   const cover=await uploadCover(draft.cover);
+   return post('/category',{...(category?{id:category.id}:{}),scope:'lora',parent,name,cover,revision:category?.revision??0});
   },
  };
 }
