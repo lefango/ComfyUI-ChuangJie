@@ -30,10 +30,42 @@ export function serializeState(state){
  return JSON.stringify({version:2,assets:state.assets.filter(a=>a.legacy||selected.has(a.id)),entries:state.entries});
 }
 
+export function categoryPath(id,categories=[]){
+ const lookup=new Map(categories.filter(c=>c.scope==='lora').map(c=>[c.id,c]));
+ const path=[],seen=new Set();
+ while(lookup.has(id)&&!seen.has(id)){seen.add(id);const item=lookup.get(id);path.unshift(item);id=item.parent}
+ return path;
+}
+
+export function matchesCategory(asset,key,categories=[]){
+ if(!key)return true;
+ if(key==='uncategorized')return !(asset.categories?.length)&&(!asset.cat||asset.cat==='未分类');
+ if(key.startsWith('legacy:'))return !(asset.categories?.length)&&asset.cat===key.slice(7);
+ return (asset.categories||[]).some(id=>categoryPath(id,categories).some(c=>'category:'+c.id===key));
+}
+
+export function categoryRows(assets,categories=[]){
+ const rows=[{key:'',name:'全部分类',depth:0,count:assets.length}];
+ const add=(key,name,depth)=>rows.push({key,name,depth,count:assets.filter(a=>matchesCategory(a,key,categories)).length});
+ add('uncategorized','未分类',0);
+ const seen=new Set();
+ function visit(parent,depth){
+  for(const c of categories.filter(c=>c.scope==='lora'&&c.parent===parent&&!seen.has(c.id))){
+   seen.add(c.id);add('category:'+c.id,c.name,depth);visit(c.id,depth+1);
+  }
+ }
+ visit(null,0);
+ // Keep orphaned shared records reachable without following malformed cycles.
+ for(const c of categories.filter(c=>c.scope==='lora'&&!seen.has(c.id))){seen.add(c.id);add('category:'+c.id,c.name,0)}
+ for(const name of new Set(assets.filter(a=>!a.categories?.length&&a.cat&&a.cat!=='未分类').map(a=>a.cat)))add('legacy:'+name,name,0);
+ return rows;
+}
+
 export function reconcileLibrary(state,records,categories=[]){
- const names=new Map(categories.filter(c=>c.scope==='lora').map(c=>[c.id,c.name]));
+ const paths=record=>record.categories.map(id=>categoryPath(id,categories));
  const incoming=new Map(records.map(record=>[record.file,{
-  id:record.file,file:record.file,path:record.file,name:record.name,cat:record.categories.map(id=>names.get(id)||'未知分类').join(' / ')||'未分类',
+  id:record.file,file:record.file,path:record.file,name:record.name,cat:paths(record).map(path=>path.map(c=>c.name).join(' / ')||'未知分类').join(' · ')||'未分类',
+  modelCat:paths(record)[0]?.[0]?.name||'',subcat:paths(record)[0]?.slice(1).map(c=>c.name).join(' / ')||'',
   note:record.notes,trigger:record.trigger,cover:safeCover(record.cover),categories:[...record.categories],revision:record.revision,
   defaultModel:record.strength_model,defaultClip:record.strength_clip,missing:record.missing===true,
  }]));

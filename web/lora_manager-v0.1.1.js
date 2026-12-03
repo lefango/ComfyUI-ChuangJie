@@ -1,7 +1,7 @@
 import { app } from '../../scripts/app.js';
-import { mountView } from './lora_manager-v0.1.0/view.mjs';
-import { createState, restoreState, serializeState } from './lora_manager-v0.1.0/live_state.mjs';
-import { localizeInputs } from './lora_manager-v0.1.0/labels.mjs';
+import { mountView } from './lora_manager-v0.1.1/view.mjs';
+import { createState, restoreState, serializeState } from './lora_manager-v0.1.1/live_state.mjs';
+import { localizeInputs } from './lora_manager-v0.1.1/labels.mjs';
 
 const CLASS = 'ChuangJieLoRAManager';
 

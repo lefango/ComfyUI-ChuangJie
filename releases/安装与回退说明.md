@@ -2,7 +2,7 @@
 
 **中英双语 | 简单安装 | 可读源码**
 
-当前版本为 **0.5.37**，集成创界集成控制台 **0.2.35**、创界保存图像 **0.1.2** 和创界 LoRA 管理器 **0.1.0**。
+当前版本为 **0.5.38**，集成创界集成控制台 **0.2.35**、创界保存图像 **0.1.2** 和创界 LoRA 管理器 **0.1.1**。
 
 ## 0.5.37 更新
 
@@ -290,3 +290,7 @@ The standalone `PromptManager` node is no longer registered; replace workflows t
 Licensed under **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**. You may use, modify, and redistribute this project for non-commercial purposes with attribution; shared adaptations must use the same or a compatible license. Commercial use requires separate permission. See [LICENSE](LICENSE) and the [full license terms](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
 This license matches the requested non-commercial and share-alike terms, but it is not an OSI-approved open-source software license. Creative Commons recommends its licenses primarily for content, rather than software.
+
+## 0.5.38 更新
+
+创界 LoRA 管理器升级为 0.1.1：页面改名 LoRA 仓库，分类与子分类均由用户自由命名，支持层级筛选和资料保存。已有分类保留，未改分类时保留多分类归属。

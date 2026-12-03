@@ -1,5 +1,5 @@
 import {seeds} from './seeds.mjs';
-import {restoreState,serializeState,copyTriggers,moveEntry,setEnabled,assetFor,reconcileLibrary} from './live_state.mjs';
+import {restoreState,serializeState,copyTriggers,moveEntry,setEnabled,assetFor,reconcileLibrary,categoryRows,matchesCategory} from './live_state.mjs';
 import {client,PREFIX,libraryEvents,notifyLibraryChanged} from './library.mjs';
 import {markup} from './template.mjs';
 
@@ -40,16 +40,16 @@ export function mountView(root,initial,onChange,onResize){
   $('stack').innerHTML=visible.map((item,index)=>{
    const a=asset(item.id);
    return '<article class="card" data-id="'+escapeText(item.id)+'"><button class="grip" aria-label="调整第 '+(index+1)+' 项顺序" title="拖动排序，或用上下方向键">⠿</button>'+photo(item.id)+'<div><div class="row spread"><h3 class="name" title="'+escapeText(a.name)+'">'+escapeText(a.name)+'</h3></div><div class="meta"><span class="tag">'+escapeText(missingText(a)||a.cat)+'</span><span class="note" title="'+escapeText(a.note)+'">'+escapeText(a.note)+'</span></div><div class="weights">'+weight(item,'model','模型')+weight(item,'clip','CLIP')+'</div></div></article>';
-  }).join('')||'<div class="empty">尚未启用 LoRA<br><small>点击「打开 LoRA」前往素材库启用</small></div>';
+  }).join('')||'<div class="empty">尚未启用 LoRA<br><small>点击「打开 LoRA」前往 LoRA 仓库启用</small></div>';
   onResize();
  }
  function drawLibrary(){
   if(disposed)return;
-  const cats=[...new Set(data.assets.map(a=>a.cat))];if(!cats.includes(filter))filter='';
-  $('cats').innerHTML=['',...cats].map(cat=>'<button data-cat="'+escapeText(cat)+'" class="'+(filter===cat?'active':'')+'">'+escapeText(cat||'全部分类')+' <small>'+(cat?data.assets.filter(a=>a.cat===cat).length:data.assets.length)+'</small></button>').join('');
+  const rows=categoryRows(data.assets,categories);if(!rows.some(row=>row.key===filter))filter='';
+  $('cats').innerHTML=rows.map(row=>'<button data-cat="'+escapeText(row.key)+'" class="'+(filter===row.key?'active':'')+'" aria-pressed="'+(filter===row.key)+'" style="padding-inline-start:'+Math.min(70,11+row.depth*18)+'px" title="'+escapeText(row.name)+'">'+(row.depth?'↳ ':'')+escapeText(row.name)+' <small>'+row.count+'</small></button>').join('');
   const q=$('search').value.trim().toLowerCase();
   $('wall').innerHTML=data.assets.map(a=>{
-   if((filter&&a.cat!==filter)||![a.name,a.note,a.path,a.cat,a.trigger].join(' ').toLowerCase().includes(q))return '';
+   if(!matchesCategory(a,filter,categories)||![a.name,a.note,a.path,a.cat,a.trigger].join(' ').toLowerCase().includes(q))return '';
    const current=chain().find(i=>i.id===a.id),added=Boolean(current?.on);
    return '<article class="item '+(added?'selected':'')+'" data-id="'+escapeText(a.id)+'"><button class="pick" data-act="add" aria-disabled="'+added+'">'+photo(a.id)+'<span class="caption"><strong class="name">'+escapeText(a.name)+'</strong><small>'+escapeText(missingText(a)||a.cat)+'　'+(added?'✓ 已启用':'＋ 启用')+'</small></span></button><button class="textbtn" data-act="edit">编辑资料</button><button type="button" class="library-switch" data-act="switch" role="switch" aria-label="启用 '+escapeText(a.name)+'" aria-checked="'+added+'"><span>'+(added?'已启用':'已关闭')+'</span><i aria-hidden="true"></i></button></article>';
   }).join('')||'<p class="empty">没有匹配的 LoRA</p>';
@@ -71,11 +71,18 @@ export function mountView(root,initial,onChange,onResize){
   $('coverPreview').innerHTML=photo(id);$('coverStatus').textContent='';editStatus.textContent='';reloadDraft.hidden=true;
   $('editForm').querySelector('.primary').disabled=false;
   $('filename').textContent=editingAsset.legacy?'第 2 批示例，尚未关联真实 LoRA':editingAsset.path;
-  $('trigger').value=editingAsset.trigger;$('displayName').value=editingAsset.name;$('notes').value=editingAsset.note;$('category').value=editingAsset.cat;
+  $('trigger').value=editingAsset.trigger;$('displayName').value=editingAsset.name;$('notes').value=editingAsset.note;$('category').value=editingAsset.modelCat??(editingAsset.cat==='未分类'?'':editingAsset.cat);
+  $('subcategory').value=editingAsset.subcat||'';
   $('displayName').maxLength=256;$('notes').maxLength=32000;$('category').maxLength=128;
-  $('options').innerHTML=[...new Set(data.assets.map(a=>a.cat))].map(cat=>'<option value="'+escapeText(cat)+'">').join('');
+  $('options').innerHTML=[...new Set(categories.filter(c=>c.scope==='lora'&&c.parent===null).map(c=>c.name))].map(cat=>'<option value="'+escapeText(cat)+'">').join('');
+  updateSubcategories();
   $('editor').showModal();
  }
+ function updateSubcategories(){
+  const parent=categories.find(c=>c.scope==='lora'&&c.parent===null&&c.name===$('category').value.trim());
+  $('suboptions').innerHTML=categories.filter(c=>c.scope==='lora'&&parent&&c.parent===parent.id).map(c=>'<option value="'+escapeText(c.name)+'">').join('');
+ }
+ $('category').oninput=updateSubcategories;
  $('chooseCover').onclick=()=>$('coverFile').click();
  $('coverFile').onchange=async event=>{
   const file=event.target.files[0];event.target.value='';if(!file||busy)return;
@@ -111,11 +118,12 @@ export function mountView(root,initial,onChange,onResize){
  };
  $('editForm').onsubmit=async event=>{
   event.preventDefault();if(busy)return;
-  const draft={name:$('displayName').value.trim(),cat:$('category').value.trim(),note:$('notes').value.trim(),trigger:$('trigger').value.trim(),cover:coverDraft};
-  if(!draft.name||!draft.cat)return;
+  const draft={name:$('displayName').value.trim(),cat:$('category').value.trim(),subcat:$('subcategory').value.trim(),note:$('notes').value.trim(),trigger:$('trigger').value.trim(),cover:coverDraft};
+  if(!draft.name)return;
+  if(draft.subcat&&!draft.cat){editStatus.textContent='请先填写分类，再填写子分类';return}
   busy=true;$('cancel').disabled=true;$('editForm').querySelector('.primary').disabled=true;editStatus.textContent='正在保存…';
   try{
-   if(editingAsset.legacy){Object.assign(asset(editing),draft);save()}
+   if(editingAsset.legacy){Object.assign(asset(editing),draft,{modelCat:draft.cat,cat:[draft.cat,draft.subcat].filter(Boolean).join(' / ')||'未分类'});save()}
    else{await client.save(editingAsset,draft,categories);notifyLibraryChanged()}
    if(disposed)return;
    $('editor').close();render();if($('library').open)drawLibrary();
