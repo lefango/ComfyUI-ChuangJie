@@ -1,4 +1,4 @@
-import {restoreState as restoreDemo} from './state.mjs';
+import {restoreState as restoreDemo,copyTriggerTerms} from './state.mjs';
 
 export const createState = () => ({version:2, assets:[], entries:[]});
 export const assetFor = (state,id) => state.assets.find(asset=>asset.id===id);
@@ -88,5 +88,5 @@ export function moveEntry(state,from,to){
 }
 
 export function copyTriggers(state){
- return state.entries.filter(i=>i.on).map(i=>assetFor(state,i.id)?.trigger?.trim()).filter(Boolean).join(', ');
+ return copyTriggerTerms(state.entries.filter(i=>i.on).map(i=>assetFor(state,i.id)?.trigger));
 }

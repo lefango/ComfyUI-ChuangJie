@@ -1,6 +1,6 @@
 {
   "name": "ComfyUI-ChuangJie",
-  "version": "0.5.38",
+  "version": "0.5.39",
   "modules": [
     {
       "id": "visual_save",
@@ -99,7 +99,7 @@
     },
     {
       "id": "lora_manager",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager",
       "python": [
         "backend.py",
@@ -128,16 +128,16 @@
   "files": [
     {
       "path": "__init__.py",
-      "sha256": "fd07b37d7658f604c36373ccc4031b32bf0edd8997da6f939220cef112fec7e4",
+      "sha256": "d2fa1145ed0e89657ca3e36645b5863ea81044e148b025d44994b2d99139eafb",
       "source": "主插件/源码/runtime/__init__.py",
-      "source_sha256": "fd07b37d7658f604c36373ccc4031b32bf0edd8997da6f939220cef112fec7e4",
+      "source_sha256": "d2fa1145ed0e89657ca3e36645b5863ea81044e148b025d44994b2d99139eafb",
       "transform": "copy"
     },
     {
       "path": "README.md",
-      "sha256": "7bc94fe3644833ad21063329937010f61c8c6e24b4a00d28c311f9d42ef07aac",
+      "sha256": "321843f05ca0744a02fc42aa57bc431d0f140e8cf1aa1f4088bb9b38c780ebf0",
       "source": "主插件/源码/runtime/README.md",
-      "source_sha256": "7bc94fe3644833ad21063329937010f61c8c6e24b4a00d28c311f9d42ef07aac",
+      "source_sha256": "321843f05ca0744a02fc42aa57bc431d0f140e8cf1aa1f4088bb9b38c780ebf0",
       "transform": "copy"
     },
     {
@@ -715,98 +715,98 @@
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.1/covers/1441974231531-c6227db76b6e.jpg",
+      "path": "web/lora_manager-v0.1.2/covers/1441974231531-c6227db76b6e.jpg",
       "sha256": "b755eeb050e202c9b8e48e73664b2c66295e140c3108d17b6c8eaf2d9d9edd08",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/covers/1441974231531-c6227db76b6e.jpg",
       "source_sha256": "b755eeb050e202c9b8e48e73664b2c66295e140c3108d17b6c8eaf2d9d9edd08",
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.1/covers/1464822759023-fed622ff2c3b.jpg",
+      "path": "web/lora_manager-v0.1.2/covers/1464822759023-fed622ff2c3b.jpg",
       "sha256": "84c77a2454a48a85fa677252b04d7fe1b127ce4dcd4a127e3a79d84c50e25460",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/covers/1464822759023-fed622ff2c3b.jpg",
       "source_sha256": "84c77a2454a48a85fa677252b04d7fe1b127ce4dcd4a127e3a79d84c50e25460",
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.1/covers/1470770841072-f978cf4d019e.jpg",
+      "path": "web/lora_manager-v0.1.2/covers/1470770841072-f978cf4d019e.jpg",
       "sha256": "4dd63c20e2f9de52a28c59cfe12255810156d9034ad8cccda494ecd98e685f34",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/covers/1470770841072-f978cf4d019e.jpg",
       "source_sha256": "4dd63c20e2f9de52a28c59cfe12255810156d9034ad8cccda494ecd98e685f34",
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.1/covers/1518837695005-2083093ee35b.jpg",
+      "path": "web/lora_manager-v0.1.2/covers/1518837695005-2083093ee35b.jpg",
       "sha256": "9e98ba482ecc405b794785e8575fd9d493d8ac94c280be0be0ebd76a0f5e3ec1",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/covers/1518837695005-2083093ee35b.jpg",
       "source_sha256": "9e98ba482ecc405b794785e8575fd9d493d8ac94c280be0be0ebd76a0f5e3ec1",
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.1/covers/1519608487953-e999c86e7455.jpg",
+      "path": "web/lora_manager-v0.1.2/covers/1519608487953-e999c86e7455.jpg",
       "sha256": "0b80c7d8426bbec52584bc8d1af66256dd72ee788033e857b659a1fbbc7ea270",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/covers/1519608487953-e999c86e7455.jpg",
       "source_sha256": "0b80c7d8426bbec52584bc8d1af66256dd72ee788033e857b659a1fbbc7ea270",
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.1/covers/1519681393784-d120267933ba.jpg",
+      "path": "web/lora_manager-v0.1.2/covers/1519681393784-d120267933ba.jpg",
       "sha256": "3a510ac0445beb309b922890fdcd4fac1b80d1f6b1a5bb3b277178d4e4548460",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/covers/1519681393784-d120267933ba.jpg",
       "source_sha256": "3a510ac0445beb309b922890fdcd4fac1b80d1f6b1a5bb3b277178d4e4548460",
       "transform": "copy"
     },
     {
-      "path": "web/lora_manager-v0.1.1/labels.mjs",
+      "path": "web/lora_manager-v0.1.2/labels.mjs",
       "sha256": "9b53ce8cc4ab9c2936621a0353afd25adca1cfd9d759f31ef288ba5060b0a747",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/labels.js",
       "source_sha256": "9b53ce8cc4ab9c2936621a0353afd25adca1cfd9d759f31ef288ba5060b0a747",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.1/library.mjs",
+      "path": "web/lora_manager-v0.1.2/library.mjs",
       "sha256": "ba8fcd478d2708cd9ace3994c5d0c63c0cc2e7f31ae16db2f86c16db4e6d2e05",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/library.js",
       "source_sha256": "ba8fcd478d2708cd9ace3994c5d0c63c0cc2e7f31ae16db2f86c16db4e6d2e05",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.1/live_state.mjs",
-      "sha256": "2130d5f0af0010fc13195c27123048eebf2ed8a1251b70fc12e0803f7f5e16a0",
+      "path": "web/lora_manager-v0.1.2/live_state.mjs",
+      "sha256": "407d7421a417dbc9969abcbf8d768d143fa888f8520ef9784c820b466cc17004",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/live_state.js",
-      "source_sha256": "4be814b103d28918dc5812154a80db030f04e438ddd1b4d56eb1188af19f2ecf",
+      "source_sha256": "72e54893a8c195ca8e021115c8c96b942440a6796ecc3c1d566b0a489fec2084",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.1.js",
-      "sha256": "4c97d73665ee4754c922f892808cfe1fcd28a3cc482ec834f3248f28b645f6d9",
+      "path": "web/lora_manager-v0.1.2.js",
+      "sha256": "9ba590f7842c176e496c2db92184c69fcd532d6da871efea67b3ddeee3a16a06",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/main.js",
       "source_sha256": "5556991f58727543b1fbe1e855c735826bd65d134bc154cef5fac28345dac064",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.1/seeds.mjs",
+      "path": "web/lora_manager-v0.1.2/seeds.mjs",
       "sha256": "b2a9abd5cedea4b5e411bdc3b2552036065c082b307d976a5462df5a4b5a7ecb",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/seeds.js",
       "source_sha256": "b2a9abd5cedea4b5e411bdc3b2552036065c082b307d976a5462df5a4b5a7ecb",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.1/state.mjs",
-      "sha256": "b255d3e38b80bf0987e4704838b41b75bd551e5eac18ec48885aaa62b3925d47",
+      "path": "web/lora_manager-v0.1.2/state.mjs",
+      "sha256": "9bbb84fccbb6470e7bd449c14f4c45bf5d4d68ea357ce0203014a87b1bda54be",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/state.js",
-      "source_sha256": "e6274d9e715193c81aed4702a597146182dc67a3aba43cddb54d97d65d6fbb97",
+      "source_sha256": "1298c574632363d354b1bba6948c50c9d689da426a1bcb0f5c800cbd53195ea0",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.1/template.mjs",
+      "path": "web/lora_manager-v0.1.2/template.mjs",
       "sha256": "5770a00511719f067b3e4a96b9950e46036a4413a346edab98d0cc608620bfd9",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/template.js",
       "source_sha256": "5770a00511719f067b3e4a96b9950e46036a4413a346edab98d0cc608620bfd9",
       "transform": "helpers .js -> .mjs; relocate entry asset imports"
     },
     {
-      "path": "web/lora_manager-v0.1.1/view.mjs",
+      "path": "web/lora_manager-v0.1.2/view.mjs",
       "sha256": "87293aa0300372c62354e2758d058f4c3f210522e2cd34470019414f2bcd3a84",
       "source": "模块节点/创界LoRA管理器节点开发/源码/ComfyUI-ChuangJie-LoRA-Manager/web/view.js",
       "source_sha256": "5b567c94c66f32b3ec9af17075d855c4ca4dc3a3ad6ea9db7c26c8d45f9fe894",

@@ -49,6 +49,39 @@ export function moveEntry(state, from, to) {
   return true;
 }
 
+function splitTriggerTerms(value) {
+  const terms = [];
+  let start = 0, round = 0, square = 0, curly = 0, escaped = false;
+  for (let index = 0; index < value.length; index++) {
+    const char = value[index];
+    if (escaped) { escaped = false; continue; }
+    if (char === '\\') { escaped = true; continue; }
+    if (char === '(') round++;
+    else if (char === ')') round = Math.max(0, round - 1);
+    else if (char === '[') square++;
+    else if (char === ']') square = Math.max(0, square - 1);
+    else if (char === '{') curly++;
+    else if (char === '}') curly = Math.max(0, curly - 1);
+    else if (char === ',' && round === 0 && square === 0 && curly === 0) {
+      terms.push(value.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+  terms.push(value.slice(start).trim());
+  return terms;
+}
+
+export function copyTriggerTerms(values) {
+  const seen = new Set();
+  return values.flatMap(value => splitTriggerTerms(typeof value === 'string' ? value : ''))
+    .filter(term => {
+      if (!term || seen.has(term)) return false;
+      seen.add(term);
+      return true;
+    })
+    .join(', ');
+}
+
 export function copyTriggers(state) {
-  return state.entries.filter(item => item.on).map(item => state.assets[item.id]?.trigger?.trim()).filter(Boolean).join(', ');
+  return copyTriggerTerms(state.entries.filter(item => item.on).map(item => state.assets[item.id]?.trigger));
 }
