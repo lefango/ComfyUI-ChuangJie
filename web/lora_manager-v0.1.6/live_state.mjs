@@ -109,14 +109,17 @@ export function libraryPage(assets,categories=[],key='',query=''){
 
 export function reconcileLibrary(state,records,categories=[]){
  const paths=record=>record.categories.map(id=>categoryPath(id,categories));
- const incoming=new Map(records.map(record=>[record.file,{
+ const incoming=new Map(records.filter(record=>record.missing!==true).map(record=>[record.file,{
   id:record.file,file:record.file,path:record.file,folder:string(record.folder),name:record.name,cat:paths(record).map(path=>path.map(c=>c.name).join(' / ')||'未知分类').join(' · ')||'未分类',
   modelCat:paths(record)[0]?.[0]?.name||'',subcat:paths(record)[0]?.slice(1).map(c=>c.name).join(' / ')||'',
   note:record.notes,trigger:record.trigger,cover:safeCover(record.cover),categories:[...record.categories],revision:record.revision,
   defaultModel:record.strength_model,defaultClip:record.strength_clip,missing:record.missing===true,
  }]));
- const selected=new Set(state.entries.map(i=>i.id));
- state.assets=[...state.assets.filter(a=>!incoming.has(a.id) && (a.legacy||selected.has(a.id))).map(a=>({...a,missing:true})),...incoming.values()];
+ // Reconcile only after a complete successful library read. Keep old demo
+ // migration data, but do not resurrect deleted files from workflow snapshots.
+ const legacy=new Set(state.assets.filter(a=>a.legacy).map(a=>a.id));
+ state.entries=state.entries.filter(entry=>incoming.has(entry.id)||legacy.has(entry.id));
+ state.assets=[...state.assets.filter(a=>a.legacy&&!incoming.has(a.id)),...incoming.values()];
  return state;
 }
 

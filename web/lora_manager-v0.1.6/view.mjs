@@ -8,7 +8,7 @@ export function mountView(root,initial,onChange,onResize){
  const $=id=>root.getElementById(id);
  const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let data=restoreState(initial),disposed=false,filter='',editing=null,editingAsset=null,drag=null;
- let coverDraft,coverRequest=0,loadRequest=0,categories=[],copyTimer,busy=false;
+ let coverDraft,coverRequest=0,loadRequest=0,categories=[],copyTimer,busy=false,loading=0;
  let editingKind='lora',categoryParent=null,categoryChanged=false;
  let preview=null,previewRequest=0,organizing=false,folderRequest=0,folderPath='';
  const asset=id=>assetFor(data,id);
@@ -65,15 +65,18 @@ export function mountView(root,initial,onChange,onResize){
   }).join('');
   $('wall').innerHTML=folderCards+itemCards||'<p class="empty">'+(folderPage?'暂无匹配的分类，可点击「创建分类」添加'+(page.directCount?'；已有条目可通过「直属 LoRA」查看':''):'没有匹配的 LoRA')+'</p>';
  }
- async function reload(refresh=false){
-  const request=++loadRequest;feedback('正在读取资料…');
+ async function reload(refresh=false,quiet=false){
+  const request=++loadRequest;loading++;if(!quiet)feedback('正在读取资料…');
   try{
    const library=await client.library(refresh);if(disposed||request!==loadRequest)return;
-   const before=serializeState(data);categories=library.categories;reconcileLibrary(data,library.items,categories);
-   if(serializeState(data)!==before)save();render();if($('library').open)drawLibrary();
-   feedback(library.items.length+' 项真实 LoRA');
+   const before=serializeState(data),snapshot=JSON.stringify([data,categories]);
+   categories=library.categories;reconcileLibrary(data,library.items,categories);
+   if(serializeState(data)!==before)save();
+   if(!quiet||JSON.stringify([data,categories])!==snapshot){render();if($('library').open)drawLibrary()}
+   feedback(data.assets.filter(a=>!a.legacy).length+' 项真实 LoRA');
    return true;
   }catch(error){if(!disposed&&request===loadRequest)feedback(error.message);return false}
+  finally{loading--}
  }
  function moved(detail={}){
   if(disposed)return;
@@ -258,7 +261,7 @@ export function mountView(root,initial,onChange,onResize){
   }catch(error){if(!disposed){editStatus.textContent=error.message;reloadDraft.hidden=![400,409].includes(error.status)}}
   finally{busy=false;if(!disposed){$('cancel').disabled=false;$('editForm').querySelector('.primary').disabled=false}}
  };
- $('openLib').onclick=()=>{drawLibrary();$('library').showModal();$('search').focus();reload()};
+ $('openLib').onclick=()=>{drawLibrary();$('library').showModal();$('search').focus();reload(true)};
  $('done').onclick=()=>$('library').close();$('search').oninput=drawLibrary;
  function navigate(key){filter=key;$('search').value='';drawLibrary();$('wall').scrollTop=0}
  $('cats').onclick=event=>{const button=event.target.closest('[data-cat]');if(button)navigate(button.dataset.cat)};
@@ -309,9 +312,15 @@ export function mountView(root,initial,onChange,onResize){
   let copied=false;try{copied=document.execCommand('copy')}catch{}field.remove();
   if(copied)copyFeedback('触发词已复制');else window.prompt('请复制启用项的触发词',text);
  };
- render();reload();
+ // Watch only an open, idle library. Do not replace drafts, drag targets or
+ // another request; teardown must release the interval along with the view.
+ const syncTimer=setInterval(()=>{
+  if(!disposed&&$('library').open&&!$('editor').open&&!$('organizer').open&&
+     !document.hidden&&!busy&&!drag&&!loading)reload(true,true);
+ },5000);
+ render();reload(true);
  return {
-  restore(value){if(disposed)return;data=restoreState(value);render();if($('library').open)drawLibrary();reload()},
-  dispose(){if(disposed)return;disposed=true;loadRequest++;coverRequest++;folderRequest++;previewRequest++;clearTimeout(copyTimer);libraryEvents.removeEventListener('changed',onLibraryChanged);window.removeEventListener('chuangjie-lora-moved',onMoved);$('editor').close();$('library').close();$('organizer').close();root.replaceChildren()},
+  restore(value){if(disposed)return;data=restoreState(value);render();if($('library').open)drawLibrary();reload(true)},
+  dispose(){if(disposed)return;disposed=true;loadRequest++;coverRequest++;folderRequest++;previewRequest++;clearTimeout(copyTimer);clearInterval(syncTimer);libraryEvents.removeEventListener('changed',onLibraryChanged);window.removeEventListener('chuangjie-lora-moved',onMoved);$('editor').close();$('library').close();$('organizer').close();root.replaceChildren()},
  };
 }
