@@ -2,7 +2,12 @@
 
 **中英双语 | 简单安装 | 可读源码**
 
-当前版本为 **0.5.44**，集成创界分辨率选择 **0.1.0**、创界集成控制台 **0.2.38**、创界保存图像 **0.1.2** 和创界 LoRA 管理器 **0.1.6**。
+当前版本为 **0.5.45**，集成创界分辨率选择 **0.1.0**、创界集成控制台 **0.2.39**、创界保存图像 **0.1.2** 和创界 LoRA 管理器 **0.1.6**。
+
+## 0.5.45 更新
+
+- 集成控制台的六个内部执行节点在 ComfyUI 普通添加菜单中隐藏；旧工作流和内部任务仍使用原节点类名。
+- 安装包与源码见本仓库；Comfy Registry 是否可在 Manager 搜索到，以 Registry 索引状态为准。
 
 ## 0.5.44 更新
 
@@ -259,7 +264,7 @@ These are screenshots of the plugin running in ComfyUI. LoRA cards and prompt en
 
 | 你想做什么 | 下载什么 | 说明 |
 | --- | --- | --- |
-| **只想安装使用** | [当前成品：ComfyUI-ChuangJie-0.5.44.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.44.zip) | Comfy Registry 索引同步后可通过 Manager 安装或更新；也可直接下载此 ZIP。 |
+| **只想安装使用** | [当前成品：ComfyUI-ChuangJie-0.5.45.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.45.zip) | 可下载 ZIP 安装；Registry 索引同步后也可通过 Manager 更新。 |
 | **想看代码或自己修改** | [开源源码：本仓库文件](https://github.com/lefango/ComfyUI-ChuangJie) | Python 和 JavaScript 源码都在这里。改动需要自己检查并安装。 |
 
 **成品**就是已经打包、给普通用户安装的 ZIP；**源码**是程序员可以阅读和修改的原始文件。两者功能相同，成品只是更方便安装。`releases/` 文件夹提供成品 ZIP；仓库的 Code 页面提供源码。
@@ -275,7 +280,7 @@ These are screenshots of the plugin running in ComfyUI. LoRA cards and prompt en
 
 ## 在 ComfyUI Manager 中安装或更新
 
-在 Manager 搜索 `ComfyUI-ChuangJie`，点安装或更新；如果 Registry 索引尚未刷新，也可以直接下载上方的 0.5.44 ZIP，或在 `ComfyUI/custom_nodes/` 中运行：
+在 Manager 搜索 `ComfyUI-ChuangJie`，点安装或更新；也可下载上方的 0.5.45 ZIP，或在 `ComfyUI/custom_nodes/` 中运行：
 
 ```bash
 git clone https://github.com/lefango/ComfyUI-ChuangJie.git
@@ -298,7 +303,7 @@ git clone https://github.com/lefango/ComfyUI-ChuangJie.git
 
 ### Product or source code?
 
-- **Current package:** [ComfyUI-ChuangJie-0.5.44.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.44.zip). The Comfy Registry index may take time to refresh after publishing.
+- **Online package:** [ComfyUI-ChuangJie-0.5.45.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.45.zip). The Registry index may take time to refresh after publishing.
 - **Open source code:** Browse or clone the files in this repository if you want to inspect or modify the code. The code is readable Python and JavaScript; the ZIP is the packaged version for easier installation.
 
 ### Install

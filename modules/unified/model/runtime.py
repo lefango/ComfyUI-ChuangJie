@@ -191,6 +191,7 @@ class ModelManager:
 
 
 class AssetLoader:
+    DEV_ONLY = True
     CATEGORY = "模型加载/内部"
     FUNCTION = "load"
     RETURN_TYPES = ("MODEL", "CLIP", "VAE")

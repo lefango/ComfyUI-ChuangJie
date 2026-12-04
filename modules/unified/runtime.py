@@ -408,6 +408,7 @@ class UnifiedManager:
 
 
 class PromptStage:
+    DEV_ONLY = True
     CATEGORY = "创界/临时测试/内部"
     FUNCTION = "execute"
     RETURN_TYPES = ("*", "*", "STRING", "STRING", "MODEL", "LATENT")
@@ -467,6 +468,7 @@ class PromptStage:
 
 
 class EditImageStage:
+    DEV_ONLY = True
     CATEGORY = "创界/临时测试/内部"
     FUNCTION = "load"
     RETURN_TYPES = ("IMAGE", "IMAGE", "MASK", "MASK", "IMAGE")
@@ -538,6 +540,7 @@ class EditImageStage:
 
 
 class MaskCompositeStage:
+    DEV_ONLY = True
     CATEGORY = "创界/临时测试/内部"
     FUNCTION = "compose"
     RETURN_TYPES = ("IMAGE",)
@@ -578,6 +581,7 @@ class MaskCompositeStage:
 
 
 class LoRAStage(LoRAManager):
+    DEV_ONLY = True
     CATEGORY = "创界/临时测试/内部"
     RETURN_TYPES = ("MODEL", "CLIP")
     RETURN_NAMES = ("模型", "CLIP")
@@ -591,6 +595,7 @@ class LoRAStage(LoRAManager):
 
 
 class TriggerStage:
+    DEV_ONLY = True
     CATEGORY = "创界/临时测试/内部"
     FUNCTION = "load"
     RETURN_TYPES = ("STRING",)
