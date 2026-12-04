@@ -97,8 +97,10 @@ export function mountView(root,initial,onChange,onResize){
  $('organizeFiles').onclick=()=>{if(disposed||busy)return;$('organizer').showModal();readPreview()};
  function attachmentMarkup(row){
   const {companions,preserved}=organizeAttachments(row);
+  const texts=Array.isArray(row.text_updates)?row.text_updates:[];
   const list=paths=>'<ul>'+paths.map(path=>'<li>'+escapeText(path)+'</li>').join('')+'</ul>';
-  return (companions.length?'<details class="organize-companions"><summary>随行附件（'+companions.length+'）</summary>'+list(companions)+'</details>':'')+
+  return (texts.length?'<div class="organize-texts"><p>待同步文档（'+texts.length+'）</p>'+list(texts)+'</div>':'')+
+   (companions.length?'<details class="organize-companions"><summary>随行附件（'+companions.length+'）</summary>'+list(companions)+'</details>':'')+
    (preserved.length?'<div class="organize-preserved"><p>以下文件归属不明确，保留原位：</p>'+list(preserved)+'</div>':'');
  }
  async function readPreview(){
@@ -110,8 +112,8 @@ export function mountView(root,initial,onChange,onResize){
    if(disposed||request!==previewRequest||!$('organizer').open)return;
    if(!Array.isArray(result.items))throw Error('未能读取整理预览，请重新预览');
    preview=result;
-   const labels={ready:'待整理',unchanged:'无需移动',blocked:'存在冲突'};
-   $('organizeList').innerHTML=result.items.map(row=>'<li class="organize-item '+(row.status==='blocked'?'blocked':'')+'"><strong>'+escapeText(labels[row.status]||'无法整理')+'</strong><dl><dt>原位置</dt><dd>'+escapeText(row.source||row.file||'未提供')+'</dd><dt>目标位置</dt><dd>'+escapeText(row.target||'未提供')+'</dd></dl>'+attachmentMarkup(row)+(row.error?'<p class="organize-error">'+escapeText(row.error)+'</p>':'')+'</li>').join('');
+   const labels={ready:'待整理',blocked:'存在冲突'};
+   $('organizeList').innerHTML=result.items.filter(row=>row.status!=='unchanged').map(row=>'<li class="organize-item '+(row.status==='blocked'?'blocked':'')+'"><strong>'+escapeText(labels[row.status]||'无法整理')+'</strong><dl><dt>原位置</dt><dd>'+escapeText(row.source||row.file||'未提供')+'</dd><dt>目标位置</dt><dd>'+escapeText(row.target||'未提供')+'</dd></dl>'+attachmentMarkup(row)+(row.error?'<p class="organize-error">'+escapeText(row.error)+'</p>':'')+'</li>').join('');
    $('executeOrganize').disabled=!canOrganize(preview);
    $('organizeStatus').textContent=!result.items.length?'没有需要整理的文件。':result.items.some(row=>row.status==='blocked')?'请先处理列表中的冲突，再重新预览。':canOrganize(preview)?'请核对原位置与目标位置，确认后执行。':result.items.every(row=>row.status==='unchanged')?'所有文件已在目标位置。':'本次预览无法执行，请重新预览。';
   }catch(error){if(!disposed&&request===previewRequest)$('organizeStatus').textContent=error.message}
@@ -126,7 +128,7 @@ export function mountView(root,initial,onChange,onResize){
   try{
    const result=await client.organize(token);notifyLibraryChanged(result);
    if(disposed)return;
-   $('organizeStatus').textContent='整理完成，已更新 '+(result.moves?.length||0)+' 项文件位置。';
+   $('organizeStatus').textContent='整理完成，已更新 '+(result.moves?.length||0)+' 项文件位置'+(result.text_count?'，已同步 '+result.text_count+' 份文档':'')+'。';
   }catch(error){if(!disposed)$('organizeStatus').textContent=error.message+'；请重新预览后再试。'}
   finally{organizing=false;if(!disposed){$('previewOrganize').disabled=false;$('cancelOrganize').disabled=false}}
  };

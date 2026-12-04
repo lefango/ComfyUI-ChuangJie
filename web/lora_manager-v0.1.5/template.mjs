@@ -54,7 +54,7 @@ export const markup = baseMarkup.replace('<button id="done">', '<button id="orga
 <dialog id="organizer" aria-labelledby="organizeTitle">
  <div class="dialoghead"><h2 id="organizeTitle">整理本地文件</h2></div>
  <div class="organize-body">
-  <p class="muted">按当前分类整理 LoRA 及配套文件。核对下方位置后再执行。</p>
+  <p class="muted">按当前分类整理 LoRA 及配套文件，同步触发词和备注文档。核对下方位置后再执行。</p>
   <p id="organizeStatus" role="status"></p>
   <ul id="organizeList" aria-label="文件整理预览"></ul>
   <div class="organize-actions"><button type="button" id="cancelOrganize">关闭</button><button type="button" id="previewOrganize">重新预览</button><button type="button" class="primary" id="executeOrganize" disabled>执行整理</button></div>

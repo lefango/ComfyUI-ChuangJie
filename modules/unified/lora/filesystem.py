@@ -19,6 +19,7 @@ from .core import Conflict, Invalid, Missing
 LOCK = threading.RLock()
 MARKER = '.chuangjie-folder.json'
 WEIGHTS = {'.safetensors', '.ckpt', '.pt', '.pth', '.bin'}
+TEXT_FILES = {'触发词.txt': 'trigger', '备注.txt': 'notes'}
 
 
 def component(value):
@@ -121,8 +122,10 @@ class Journal:
         # a partial cross-device copy must never be mistaken for an atomic rename.
         os.rename(source, target)
 
-    def write(self, path, data):
+    def write(self, path, data, *, expected=...):
         before = self._state(path)
+        if expected is not ... and before != expected:
+            raise Conflict(f'文档在同步前已变化，未覆盖：{path}')
         after = hashlib.sha256(data).hexdigest() if data is not None else None
         if before == after:
             return
@@ -234,6 +237,8 @@ class Filesystem:
             owners = [p for p in weights if path.name.startswith(p.stem+'.') or path.name.startswith(p.name+'.')]
             if source in owners:
                 (selected if len(owners) == 1 else ambiguous).append(path)
+            elif not owners and path.name in TEXT_FILES:
+                ambiguous.append(path)
         return sorted(selected), sorted(ambiguous)
 
     def safe(self, path):
@@ -320,8 +325,36 @@ class Filesystem:
                     raise Conflict(f'封面已被外部修改，未移除：{path}')
                 tx.write(path, None)
             cover_hash = None
-        tx.write(directory/MARKER, json.dumps({'kind': kind, 'id': ident,
-            'cover': cover_hash}, ensure_ascii=False).encode('utf-8'))
+        tx.write(directory/MARKER, json.dumps(dict(old or {}, kind=kind, id=ident,
+            cover=cover_hash), ensure_ascii=False).encode('utf-8'))
+
+    def text_plan(self, directory, record, marker, companions=None):
+        owned = (marker or {}).get('texts', {})
+        if not isinstance(owned, dict):
+            raise Conflict(f'文档同步标记损坏，未改动：{directory}')
+        result = []
+        for name, field in TEXT_FILES.items():
+            path = directory/name
+            self.safe(path)
+            existing = (companions or {}).get(name, path)
+            self.safe(existing)
+            if existing.exists() and not existing.is_file():
+                raise Conflict(f'文档位置被其他项目占用：{existing}')
+            data = record.get(field, '').encode('utf-8')
+            wanted = hashlib.sha256(data).hexdigest()
+            current = digest(existing) if existing.exists() else None
+            if current is not None and current != wanted and current != owned.get(name):
+                raise Conflict(f'已有独立或外部修改的文档，未覆盖：{existing}')
+            result.append((path, data, current, wanted))
+        return result
+
+    def sync_texts(self, tx, directory, record):
+        marker = self.marker(directory)
+        plan = self.text_plan(directory, record, marker)
+        for path, data, current, _ in plan:
+            tx.write(path, data, expected=current)
+        tx.write(directory/MARKER, json.dumps(dict(marker, texts={
+            path.name: wanted for path, _, _, wanted in plan}), ensure_ascii=False).encode('utf-8'))
 
     def ensure_categories(self, tx, root, categories, ident=None):
         path = root
@@ -424,6 +457,7 @@ class Filesystem:
             if owned or any(p != source and p.suffix.lower() in WEIGHTS for p in source.parent.iterdir()):
                 raise Conflict('目标目录不是独立模型目录，请调整显示名称')
         self.mark(tx, target.parent, 'lora', source.name, record.get('cover'))
+        self.sync_texts(tx, target.parent, record)
         self.rekey(db, record['file'], new)
         return {'old_file': record['file'], 'file': new}
 
@@ -531,10 +565,16 @@ class Filesystem:
                 targets.add(key)
                 if target.parent.exists() and target.parent != source.parent:
                     raise Conflict('目标模型文件夹已存在')
+                text_plan = self.text_plan(source.parent if dedicated else target.parent, record,
+                                           marker if dedicated or source == target else None,
+                                           {p.name: p for p in companions} if not dedicated and source != target else None)
+                row['text_updates'] = [str(target.parent/path.name)
+                                       for path, _, current, wanted in text_plan if current != wanted]
                 stat = source.stat()
                 signature.append([file, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns,
-                                  record, str(target), tree])
-                if source == target:
+                                  record, str(target), tree,
+                                  [[str(path), current, wanted] for path, _, current, wanted in text_plan]])
+                if source == target and not row['text_updates']:
                     row['status'] = 'unchanged'
             except (Invalid, Conflict, Missing, OSError) as exc:
                 row.update(status='blocked', error=str(exc))
@@ -571,7 +611,8 @@ class Filesystem:
                 move = self.move_model(tx, db, record, categories)
                 if move['old_file'] != move['file']:
                     moves.append(move)
-        return {'moves': moves, 'count': len(items)}
+        return {'moves': moves, 'count': len(items),
+                'text_count': sum(len(row['text_updates']) for row in items)}
 
     def folder(self, body):
         path = self.catalog.resolve(body.get('file')).absolute().parent
