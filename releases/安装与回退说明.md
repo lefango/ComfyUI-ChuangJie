@@ -2,7 +2,16 @@
 
 **中英双语 | 简单安装 | 可读源码**
 
-当前本地版本为 **0.5.40**，集成创界集成控制台 **0.2.36**、创界保存图像 **0.1.2** 和创界 LoRA 管理器 **0.1.3**。
+当前版本为 **0.5.41**，集成创界集成控制台 **0.2.37**、创界保存图像 **0.1.2** 和创界 LoRA 管理器 **0.1.4**。
+
+## 0.5.41 更新
+
+- LoRA分类/子分类对应本地文件夹，每项LoRA拥有以显示名称命名的独立目录；模型与分类封面各自在对应目录保存为cover.png。
+- 保存分类、显示名称后同步移动文件，空闲时自动重扫新路径，无需每次重启；首次安装更新后端仍需重启一次。
+- 编辑资料可打开服务端模型文件夹；已有库通过“整理本地文件”预览来源与去向后执行。重名、文件占用或目录越界会拒绝操作并保留文件。
+- 旧工作流路径不做自动兼容，需重新选择LoRA。移动日志与恢复资料位于当前用户共享资料目录的migrations，不包含在安装包内。
+- 主包内部执行节点统一归入“创界节点/内部执行”，移除正式节点的临时测试分类残留；节点标识和执行功能保持兼容。
+- 没有CLIP权重的LoRA在连接CLIP时自动跳过该侧，混合链里其他需要CLIP的LoRA继续正常应用；真正的目标不匹配仍会报错。
 
 ## 0.5.40 更新
 
@@ -233,7 +242,7 @@ These are screenshots of the plugin running in ComfyUI. LoRA cards and prompt en
 
 | 你想做什么 | 下载什么 | 说明 |
 | --- | --- | --- |
-| **只想安装使用** | [当前成品：ComfyUI-ChuangJie-0.5.40.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.40.zip) | Comfy Registry 索引同步后可通过 Manager 安装或更新；也可直接下载此 ZIP。 |
+| **只想安装使用** | [当前成品：ComfyUI-ChuangJie-0.5.41.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.41.zip) | Comfy Registry 索引同步后可通过 Manager 安装或更新；也可直接下载此 ZIP。 |
 | **想看代码或自己修改** | [开源源码：本仓库文件](https://github.com/lefango/ComfyUI-ChuangJie) | Python 和 JavaScript 源码都在这里。改动需要自己检查并安装。 |
 
 **成品**就是已经打包、给普通用户安装的 ZIP；**源码**是程序员可以阅读和修改的原始文件。两者功能相同，成品只是更方便安装。`releases/` 文件夹提供成品 ZIP；仓库的 Code 页面提供源码。
@@ -249,7 +258,7 @@ These are screenshots of the plugin running in ComfyUI. LoRA cards and prompt en
 
 ## 在 ComfyUI Manager 中安装或更新
 
-在 Manager 搜索 `ComfyUI-ChuangJie`，点安装或更新；如果 Registry 索引尚未刷新，也可以直接下载上方的 0.5.40 ZIP，或在 `ComfyUI/custom_nodes/` 中运行：
+在 Manager 搜索 `ComfyUI-ChuangJie`，点安装或更新；如果 Registry 索引尚未刷新，也可以直接下载上方的 0.5.41 ZIP，或在 `ComfyUI/custom_nodes/` 中运行：
 
 ```bash
 git clone https://github.com/lefango/ComfyUI-ChuangJie.git
@@ -272,7 +281,7 @@ git clone https://github.com/lefango/ComfyUI-ChuangJie.git
 
 ### Product or source code?
 
-- **Current package:** [ComfyUI-ChuangJie-0.5.40.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.40.zip). The Comfy Registry index may take time to refresh after publishing.
+- **Current package:** [ComfyUI-ChuangJie-0.5.41.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.41.zip). The Comfy Registry index may take time to refresh after publishing.
 - **Open source code:** Browse or clone the files in this repository if you want to inspect or modify the code. The code is readable Python and JavaScript; the ZIP is the packaged version for easier installation.
 
 ### Install
@@ -306,3 +315,5 @@ This license matches the requested non-commercial and share-alike terms, but it 
 创界 LoRA 管理器升级为 0.1.1：页面改名 LoRA 仓库，分类与子分类均由用户自由命名，支持层级筛选和资料保存。已有分类保留，未改分类时保留多分类归属。
 
 本地0.5.40：LoRA仓库左侧仅全部LoRA、未分类LoRA、全部分类；中间逐层展示分类卡片，分类可改名和更换封面，资料从已有分类下拉选择。保留触发词去重，控制台更新为0.2.36。
+
+本地0.5.41：LoRA分类、子分类与显示名称同步为本地目录，封面分别保存在对应目录；编辑资料可打开模型文件夹。首次已有库整理先预览再执行，保存分类后自动移动并刷新当前节点路径，历史工作流旧路径不兼容。没有CLIP权重的LoRA自动跳过CLIP，混合链中的其他LoRA仍正常应用。队列空闲时才能移动；安装新版后端首次需要重启，日常目录移动不需要重启。详见随包说明和对应模块README。

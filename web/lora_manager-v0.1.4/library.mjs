@@ -1,6 +1,20 @@
 export const PREFIX='/cj-unified-loader-test/v1/loras';
 export const libraryEvents=new EventTarget();
-export const notifyLibraryChanged=()=>libraryEvents.dispatchEvent(new Event('changed'));
+export function notifyLibraryChanged(detail={}){
+ libraryEvents.dispatchEvent(new CustomEvent('changed',{detail}));
+ if(detail.moves?.length&&typeof window!=='undefined')
+  window.dispatchEvent(new CustomEvent('chuangjie-lora-moved',{detail:{moves:detail.moves}}));
+}
+
+export function canOrganize(preview){
+ return Boolean(typeof preview?.token==='string'&&preview.token.trim()&&Array.isArray(preview.items)&&
+  preview.items.some(row=>row.status==='ready')&&preview.items.every(row=>['ready','unchanged'].includes(row.status)));
+}
+
+export function organizeAttachments(row){
+ const paths=value=>Array.isArray(value)?value.filter(path=>typeof path==='string'&&path.length):[];
+ return {companions:paths(row?.companions),preserved:paths(row?.preserved)};
+}
 
 export function createClient(fetcher=(...args)=>fetch(...args)){
  async function request(path,options={}){
@@ -39,6 +53,12 @@ export function createClient(fetcher=(...args)=>fetch(...args)){
  }
  const fingerprint=library=>JSON.stringify({items:library.items.map(i=>[i.file,i.revision,i.missing]),categories:library.categories.map(c=>[c.id,c.revision])});
  return {
+  openFolder:file=>post('/folder',{file}),
+  organizePreview:()=>post('/organize-preview',{}),
+  async organize(token){
+   if(typeof token!=='string'||!token.trim())throw Error('请重新预览后再整理');
+   return post('/organize',{token});
+  },
   async library(refresh=false){
    const first=await readLibrary(refresh);
    if(first.items.length<=200)return first;

@@ -30,6 +30,20 @@ export function serializeState(state){
  return JSON.stringify({version:2,assets:state.assets.filter(a=>a.legacy||selected.has(a.id)),entries:state.entries});
 }
 
+// Apply a batch against the original identities, never against a prior row's target.
+// This is live state only: no aliases are persisted for old saved workflows.
+export function applyMoves(state,moves=[]){
+ const targets=new Map((Array.isArray(moves)?moves:[]).filter(m=>
+  typeof m?.old_file==='string'&&typeof m.file==='string'&&m.file&&m.old_file!==m.file).map(m=>[m.old_file,m.file]));
+ for(const asset of state.assets){
+  const file=!asset.legacy&&targets.get(asset.file||asset.id);
+  if(file){Object.assign(asset,{id:file,file,path:file});delete asset.folder}
+ }
+ for(const entry of state.entries)entry.id=targets.get(entry.id)||entry.id;
+ state.assets=[...new Map(state.assets.map(asset=>[asset.id,asset])).values()];
+ return state;
+}
+
 export function categoryPath(id,categories=[]){
  const lookup=new Map(categories.filter(c=>c.scope==='lora').map(c=>[c.id,c]));
  const path=[],seen=new Set();
@@ -96,7 +110,7 @@ export function libraryPage(assets,categories=[],key='',query=''){
 export function reconcileLibrary(state,records,categories=[]){
  const paths=record=>record.categories.map(id=>categoryPath(id,categories));
  const incoming=new Map(records.map(record=>[record.file,{
-  id:record.file,file:record.file,path:record.file,name:record.name,cat:paths(record).map(path=>path.map(c=>c.name).join(' / ')||'未知分类').join(' · ')||'未分类',
+  id:record.file,file:record.file,path:record.file,folder:string(record.folder),name:record.name,cat:paths(record).map(path=>path.map(c=>c.name).join(' / ')||'未知分类').join(' · ')||'未分类',
   modelCat:paths(record)[0]?.[0]?.name||'',subcat:paths(record)[0]?.slice(1).map(c=>c.name).join(' / ')||'',
   note:record.notes,trigger:record.trigger,cover:safeCover(record.cover),categories:[...record.categories],revision:record.revision,
   defaultModel:record.strength_model,defaultClip:record.strength_clip,missing:record.missing===true,

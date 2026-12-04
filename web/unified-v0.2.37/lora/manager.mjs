@@ -63,6 +63,8 @@ export class Manager {
         this.collapsed = { lora: readCollapsed("lora"), preset: readCollapsed("preset") };
         this.records = new Map(); this.categories = []; this.requestId = 0; this.closed = false;
         this.snapshot = parseState(getConfig());
+        this.onFilesMoved = event => { if (!this.closed) { this.applyMoves(event.detail?.moves); this.refresh(); } };
+        window.addEventListener('chuangjie-lora-moved', this.onFilesMoved);
         this.root = el(mount ? "section" : "dialog", { class: "lm-root", "aria-label": "LoRA 管理器" });
         const close = button("✕", () => this.close()); close.setAttribute("aria-label", "关闭管理器");
         const head = el("header", { class: "lm-head" }, [
@@ -96,6 +98,7 @@ export class Manager {
     close() {
         if (this.closed) return;
         this.closed = true; this.requestId++; clearTimeout(this.searchTimer);
+        window.removeEventListener('chuangjie-lora-moved', this.onFilesMoved);
         this.editor?.close(); this.editor?.remove(); this.root.close?.(); this.root.remove();
         if (activeManager === this) activeManager = null;
         this.onClose();
@@ -105,6 +108,18 @@ export class Manager {
     commit() {
         this.setConfig(JSON.stringify(this.snapshot));
         this.renderCurrent();
+    }
+    applyMoves(moves = []) {
+        const map = new Map(moves.map(item => [item.old_file, item.file]));
+        let changed = false;
+        for (const item of this.snapshot.entries) {
+            const file = map.get(item.file);
+            if (file && file !== item.file) { item.file = file; changed = true; }
+        }
+        if (changed) this.commit();
+    }
+    broadcastMoves(moves = []) {
+        if (moves.length) window.dispatchEvent(new CustomEvent('chuangjie-lora-moved', {detail: {moves}}));
     }
     async refresh(force = false) {
         const token = ++this.requestId;
@@ -353,6 +368,7 @@ export class Manager {
                 notes: data.notes.value, trigger: data.trigger.value, categories: data.categories(), cover: await data.cover(),
                 strength_model: data.strength_model.valueAsNumber, strength_clip: data.strength_clip.valueAsNumber });
             this.records.set(saved.file, saved);
+            this.broadcastMoves(saved.moves);
             const current = this.snapshot.entries.find((i) => i.file === saved.file);
             if (current) { current.name = saved.name; current.trigger = saved.trigger; this.commit(); }
         });
@@ -372,6 +388,7 @@ export class Manager {
         }, async (data) => {
             const saved = await this.client.post("category", { ...(record ? { id: record.id } : {}), revision: record?.revision || 0,
                 name: data.name.value, scope: this.scope, parent: data.parent.value || null }); this.category = saved.id;
+            this.broadcastMoves(saved.moves);
             let parent = saved.parent;
             while (parent) {
                 this.collapsed[this.scope].delete(parent);

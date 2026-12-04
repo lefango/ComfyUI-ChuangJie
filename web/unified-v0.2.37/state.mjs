@@ -29,6 +29,19 @@ export function normalizeMossCharacterBoxes(value, elementCount) {
     return [...new Set(value)].sort((a,b)=>a-b);
 }
 export const emptyState = () => ({version:1,modules:Object.fromEntries(Object.keys(TYPES).map(k=>[k,{source:"internal",files:[],file_names:[],architecture:"",options:defaultOptions(),name:"",cover:null}])),lora:{enabled:true,entries:[],preset:null},preset:null,name:"",cover:null,generation:{enabled:true,edit_image_id:"",edit_image_width:0,edit_image_height:0,moss_layout:[],moss_character_boxes:[]}});
+export function moveNodeLoras(node,moves) {
+    if(!Array.isArray(moves)||!moves.length)return false;
+    const config=node.widgets?.find(widget=>widget.name==='config');
+    if(!config)return false;
+    const state=parseState(config.value||JSON.stringify(emptyState()));
+    const mapping=new Map(moves.filter(move=>typeof move.old_file==='string'&&typeof move.file==='string').map(move=>[move.old_file,move.file]));
+    let changed=false;
+    for(const entry of state.lora.entries){const file=mapping.get(entry.file);if(file&&file!==entry.file){entry.file=file;changed=true;}}
+    if(!changed)return false;
+    config.value=JSON.stringify(state);config.callback?.(config.value);
+    node.graph?.change();node.setDirtyCanvas?.(true,true);
+    return true;
+}
 export function parseState(raw) {
     const s = typeof raw === "string" ? JSON.parse(raw) : clone(raw);
     if (!s || s.version !== 1 || s.mode === "checkpoint" || (s.mode != null && s.mode !== "separate") || s.checkpoint || !s.modules || !s.lora || typeof s.lora.enabled !== "boolean") throw Error("配置版本或结构无效，原配置已保留");

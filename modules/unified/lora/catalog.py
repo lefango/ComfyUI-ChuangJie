@@ -12,6 +12,19 @@ class Catalog:
         self._updated = 0
         self._lock = threading.RLock()
 
+    def refresh(self):
+        """Invalidate both host caches; a browser refresh alone cannot do this."""
+        with self._lock:
+            cache = getattr(self.paths, 'filename_list_cache', None)
+            if isinstance(cache, dict):
+                cache.pop('loras', None)
+            helper = getattr(self.paths, 'cache_helper', None)
+            strong = getattr(helper, 'cache', None)
+            if isinstance(strong, dict):
+                strong.pop('loras', None)
+            self._updated = 0
+            return self.scan(True)
+
     def scan(self, refresh=False):
         with self._lock:
             if refresh or time.monotonic() - self._updated > 5:

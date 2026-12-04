@@ -238,6 +238,15 @@ class LoRAManager:
 
             target_patches = {"MODEL": model_patches, "CLIP": clip_patches}
             target_unmatched_raw = {"MODEL": model_unmatched_raw, "CLIP": clip_unmatched_raw}
+            # Many diffusion-only LoRAs legitimately contain no text-encoder
+            # weights. A connected CLIP requests a possible target, not proof
+            # that every file contains that side. Preserve CLIP unchanged for
+            # this item, so later dual-target LoRAs can still patch it.
+            # Actual but incompatible CLIP keys keep the existing error path.
+            has_clip_patches = any(not key.endswith('.config') for key in clip_patches)
+            if patch_clip is not None and not has_clip_patches and not clip_unmatched_raw:
+                targets = [t for t in targets if t[0] != 'CLIP']
+                _LOG.info('LoRA 文件“%s”未包含 CLIP 权重，已跳过该侧并保留当前 CLIP。', item['file'])
             for target, _, _ in targets:
                 if not target_patches[target]:
                     _report_target_result(item["file"], target, {}, (), target_unmatched_raw[target])

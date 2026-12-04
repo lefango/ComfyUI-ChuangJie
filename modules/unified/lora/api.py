@@ -27,7 +27,14 @@ def register():
             raise Invalid("无效用户")
         root = Path(folder_paths.get_user_directory()) / user / "unified-model-loader-test" / "loras"
         if user not in _services:
-            _services[user] = Service(Store(root), Catalog(folder_paths))
+            def idle():
+                running, pending = server.prompt_queue.get_current_queue()
+                return not running and not pending
+            _services[user] = Service(Store(root), Catalog(folder_paths), idle)
+            # Prevent a new prompt from entering/running between idle validation
+            # and the final filesystem/cache update. PromptQueue uses an RLock.
+            if _services[user].filesystem:
+                _services[user].filesystem.queue_lock = server.prompt_queue.mutex
         return _services[user]
 
     register_routes(server.routes, get_service)
@@ -48,6 +55,9 @@ def register_routes(routes, get_service):
                 return web.json_response({"error": str(exc)}, status=409)
             except Missing as exc:
                 return web.json_response({"error": str(exc)}, status=404)
+            except OSError as exc:
+                logging.exception('[LoRA Manager] local file operation failed')
+                return web.json_response({"error": "本地文件操作失败，可能被占用或目录不可写；原文件已保留或回滚。请查看日志后重试。"}, status=409)
             except (Invalid, ValueError, TypeError, RecursionError) as exc:
                 return web.json_response({"error": str(exc)}, status=400)
             except KeyError:
@@ -83,7 +93,7 @@ def register_routes(routes, get_service):
             q.get("q", ""), int(q.get("offset", 0)), int(q.get("limit", 48)), q.get("refresh") == "1")
         return web.json_response(result)
 
-    @routes.post(PREFIX + "/{operation:lora|category|preset|preset-read|apply|delete|sync|relink|previews}")
+    @routes.post(PREFIX + "/{operation:lora|category|preset|preset-read|apply|delete|sync|relink|previews|folder|organize-preview|organize}")
     @guarded
     async def mutate(request):
         if request.content_type != "application/json":

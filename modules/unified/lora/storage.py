@@ -15,6 +15,7 @@ class Store:
         (self.root / "covers").mkdir(exist_ok=True)
         self.path = self.root / "library.sqlite3"
         self.lock = threading.RLock()
+        self._local = threading.local()
         with self.connect() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
             if version not in (0, 1):
@@ -25,8 +26,13 @@ class Store:
     @contextmanager
     def connect(self):
         with self.lock:
+            current = getattr(self._local, 'db', None)
+            if current is not None:
+                yield current
+                return
             db = sqlite3.connect(self.path, timeout=15)
             try:
+                self._local.db = db
                 db.execute("BEGIN IMMEDIATE")
                 yield db
                 db.commit()
@@ -34,6 +40,7 @@ class Store:
                 db.rollback()
                 raise
             finally:
+                self._local.db = None
                 db.close()
 
     def _list(self, db, kind):
