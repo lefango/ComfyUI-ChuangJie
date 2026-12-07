@@ -1,6 +1,6 @@
 import {seeds} from './seeds.mjs';
 import {restoreState,serializeState,copyTriggers,moveEntry,setEnabled,assetFor,reconcileLibrary,categoryPath,libraryPage,applyMoves} from './live_state.mjs';
-import {client,PREFIX,libraryEvents,notifyLibraryChanged,canOrganize,organizeAttachments} from './library.mjs';
+import {client,PREFIX,libraryEvents,notifyLibraryChanged,canOrganize,organizeAttachments,autoOrganize} from './library.mjs';
 import {markup} from './template.mjs';
 
 export function mountView(root,initial,onChange,onResize){
@@ -16,8 +16,6 @@ export function mountView(root,initial,onChange,onResize){
  function save(){if(!disposed)onChange(serializeState(data))}
  const note=root.querySelector('.batch-note');
  note.textContent='资料与创界集成控制台共享；启停、顺序和强度由当前节点保存。';
- const refresh=document.createElement('button');refresh.id='refreshLib';refresh.textContent='刷新资料';
- $('done').before(refresh);
  const createCategory=document.createElement('button');createCategory.id='createCategory';createCategory.textContent='创建分类';
  $('done').before(createCategory);
  const navigation=document.createElement('nav');navigation.className='library-navigation';navigation.id='libraryNavigation';navigation.setAttribute('aria-label','分类导航');
@@ -46,12 +44,12 @@ export function mountView(root,initial,onChange,onResize){
   $('stack').innerHTML=visible.map((item,index)=>{
    const a=asset(item.id);
    return '<article class="card" data-id="'+escapeText(item.id)+'"><button class="grip" aria-label="调整第 '+(index+1)+' 项顺序" title="拖动排序，或用上下方向键">⠿</button>'+photo(item.id)+'<div><div class="row spread"><h3 class="name" title="'+escapeText(a.name)+'">'+escapeText(a.name)+'</h3></div><div class="meta"><span class="tag">'+escapeText(missingText(a)||a.cat)+'</span><span class="note" title="'+escapeText(a.note)+'">'+escapeText(a.note)+'</span></div><div class="weights">'+weight(item,'model','模型')+weight(item,'clip','CLIP')+'</div></div></article>';
-  }).join('')||'<div class="empty">尚未启用 LoRA<br><small>点击「打开 LoRA」前往 LoRA 仓库启用</small></div>';
+  }).join('')||'<div class="empty">尚未启用 LoRA<br><small>点击「打开 LoRA」前往 LoRA 管理器启用</small></div>';
   onResize();
  }
  function drawLibrary(){
   if(disposed)return;
-  const page=libraryPage(data.assets,categories,filter,$('search').value);filter=page.key;
+  const page=libraryPage(data.assets,categories,filter,$('search').value,new Set(chain().filter(item=>item.on).map(item=>item.id)));filter=page.key;
   const active=filter===''?'':filter==='uncategorized'?'uncategorized':'categories';
   $('cats').innerHTML=page.sidebar.map(row=>'<button data-cat="'+escapeText(row.key)+'" class="'+(active===row.key?'active':'')+'" aria-pressed="'+(active===row.key)+'">'+escapeText(row.name)+' <small>'+row.count+'</small></button>').join('');
   const folderPage=page.folderPage;
@@ -96,8 +94,18 @@ export function mountView(root,initial,onChange,onResize){
  const onMoved=event=>{if(Array.isArray(event.detail?.moves))moved(event.detail)};
  libraryEvents.addEventListener('changed',onLibraryChanged);
  window.addEventListener('chuangjie-lora-moved',onMoved);
- refresh.onclick=()=>reload(true);
- $('organizeFiles').onclick=()=>{if(disposed||busy)return;$('organizer').showModal();readPreview()};
+ async function syncAutomatically(){
+  if(disposed||organizing||busy||loading||drag||$('editor').open||document.hidden)return;
+  organizing=true;
+  try{
+   const result=await autoOrganize(client);
+   if(disposed)return;
+   if(result.conflict){await reload(true,true);feedback('自动整理遇到冲突：'+result.error);return}
+   await reload(true,true);
+  }catch(error){if(!disposed){await reload(true,true);feedback('自动整理暂未完成：'+error.message)}}
+  finally{organizing=false}
+ }
+
  function attachmentMarkup(row){
   const {companions,preserved}=organizeAttachments(row);
   const texts=Array.isArray(row.text_updates)?row.text_updates:[];
@@ -259,9 +267,9 @@ export function mountView(root,initial,onChange,onResize){
    if(disposed)return;
    $('editor').close();render();if($('library').open)drawLibrary();
   }catch(error){if(!disposed){editStatus.textContent=error.message;reloadDraft.hidden=![400,409].includes(error.status)}}
-  finally{busy=false;if(!disposed){$('cancel').disabled=false;$('editForm').querySelector('.primary').disabled=false}}
+  finally{busy=false;if(!disposed){$('cancel').disabled=false;$('editForm').querySelector('.primary').disabled=false;if(!$('editor').open)syncAutomatically()}}
  };
- $('openLib').onclick=()=>{drawLibrary();$('library').showModal();$('search').focus();reload(true)};
+ $('openLib').onclick=()=>{drawLibrary();$('library').showModal();$('search').focus();syncAutomatically()};
  $('done').onclick=()=>$('library').close();$('search').oninput=drawLibrary;
  function navigate(key){filter=key;$('search').value='';drawLibrary();$('wall').scrollTop=0}
  $('cats').onclick=event=>{const button=event.target.closest('[data-cat]');if(button)navigate(button.dataset.cat)};
@@ -312,13 +320,13 @@ export function mountView(root,initial,onChange,onResize){
   let copied=false;try{copied=document.execCommand('copy')}catch{}field.remove();
   if(copied)copyFeedback('触发词已复制');else window.prompt('请复制启用项的触发词',text);
  };
- // Watch only an open, idle library. Do not replace drafts, drag targets or
+ // Watch while the node is alive and idle. Do not replace drafts, drag targets or
  // another request; teardown must release the interval along with the view.
  const syncTimer=setInterval(()=>{
-  if(!disposed&&$('library').open&&!$('editor').open&&!$('organizer').open&&
-     !document.hidden&&!busy&&!drag&&!loading)reload(true,true);
+  if(!disposed&&!$('editor').open&&!$('organizer').open&&
+     !document.hidden&&!busy&&!drag&&!loading)syncAutomatically();
  },5000);
- render();reload(true);
+ render();reload(true).then(()=>syncAutomatically());
  return {
   restore(value){if(disposed)return;data=restoreState(value);render();if($('library').open)drawLibrary();reload(true)},
   dispose(){if(disposed)return;disposed=true;loadRequest++;coverRequest++;folderRequest++;previewRequest++;clearTimeout(copyTimer);clearInterval(syncTimer);libraryEvents.removeEventListener('changed',onLibraryChanged);window.removeEventListener('chuangjie-lora-moved',onMoved);$('editor').close();$('library').close();$('organizer').close();root.replaceChildren()},

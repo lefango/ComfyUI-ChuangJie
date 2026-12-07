@@ -75,7 +75,7 @@ export function categoryRows(assets,categories=[]){
  return rows;
 }
 
-export function libraryPage(assets,categories=[],key='',query=''){
+export function libraryPage(assets,categories=[],key='',query='',enabled=null){
  const shared=categories.filter(c=>c.scope==='lora'),lookup=new Map(shared.map(c=>[c.id,c]));
  const rows=categoryRows(assets,categories),q=query.trim().toLowerCase();
  const contains=a=>[a.name,a.note,a.path,a.cat,a.trigger].join(' ').toLowerCase().includes(q);
@@ -83,7 +83,8 @@ export function libraryPage(assets,categories=[],key='',query=''){
  let current=key.startsWith('category:')?lookup.get(key.slice(9)):key.startsWith('direct:')?lookup.get(key.slice(7)):null;
  if((key.startsWith('category:')||key.startsWith('direct:'))&&!current)key='categories';
  const path=current?categoryPath(current.id,categories):[];
- const sidebar=[{key:'',name:'全部 LoRA',count:assets.length},
+ const activeAssets=enabled instanceof Set?assets.filter(a=>enabled.has(a.id)):assets;
+ const sidebar=[{key:'',name:'已启用 LoRA',count:activeAssets.length},
   {key:'uncategorized',name:'未分类 LoRA',count:assets.filter(a=>matchesCategory(a,'uncategorized',categories)).length},
   {key:'categories',name:'全部分类',count:rows.filter(r=>r.depth===0&&r.key&&!['uncategorized'].includes(r.key)).length}];
  const folder=c=>({...c,key:'category:'+c.id,count:assets.filter(a=>matchesCategory(a,'category:'+c.id,categories)).length});
@@ -97,7 +98,7 @@ export function libraryPage(assets,categories=[],key='',query=''){
   folders=shared.filter(c=>c.parent===current.id&&c.id!==current.id).map(folder);
   directCount=assets.filter(a=>isDirect(a,current.id)).length;
   if(!folders.length&&current.parent!==null)items=assets.filter(a=>matchesCategory(a,'category:'+current.id,categories));
- }else items=assets.filter(a=>current?isDirect(a,current.id):matchesCategory(a,key,categories));
+ }else items=(key===''?activeAssets:assets).filter(a=>current?isDirect(a,current.id):matchesCategory(a,key,categories));
  const folderPage=Boolean(key==='categories'||current&&!key.startsWith('direct:')&&(current.parent===null||folders.length));
  folders=folders.filter(c=>!q||c.name.toLowerCase().includes(q)||assets.some(a=>matchesCategory(a,c.key,categories)&&contains(a)));
  items=items.filter(contains);

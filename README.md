@@ -2,7 +2,12 @@
 
 **中英双语 | 简单安装 | 可读源码**
 
-当前版本为 **0.5.45**，集成创界分辨率选择 **0.1.0**、创界集成控制台 **0.2.39**、创界保存图像 **0.1.2** 和创界 LoRA 管理器 **0.1.6**。
+当前版本为 **0.5.46**，集成创界分辨率选择 **0.1.0**、创界集成控制台 **0.2.39**、创界保存图像 **0.1.2** 和创界 LoRA 管理器 **0.1.7**。
+
+## 0.5.46 更新
+
+- LoRA 管理器自动刷新与整理；已启用入口只显示当前节点启用的 LoRA，分类入口保持原样。
+- 自动整理沿用冲突保护；已启用入口仅显示当前节点启用的 LoRA。
 
 ## 0.5.45 更新
 
@@ -264,7 +269,7 @@ These are screenshots of the plugin running in ComfyUI. LoRA cards and prompt en
 
 | 你想做什么 | 下载什么 | 说明 |
 | --- | --- | --- |
-| **只想安装使用** | [当前成品：ComfyUI-ChuangJie-0.5.45.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.45.zip) | 可下载 ZIP 安装；Registry 索引同步后也可通过 Manager 更新。 |
+| **只想安装使用** | [当前成品：ComfyUI-ChuangJie-0.5.46.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.46.zip) | 可下载 ZIP 安装；Registry 索引同步后也可通过 Manager 更新。 |
 | **想看代码或自己修改** | [开源源码：本仓库文件](https://github.com/lefango/ComfyUI-ChuangJie) | Python 和 JavaScript 源码都在这里。改动需要自己检查并安装。 |
 
 **成品**就是已经打包、给普通用户安装的 ZIP；**源码**是程序员可以阅读和修改的原始文件。两者功能相同，成品只是更方便安装。`releases/` 文件夹提供成品 ZIP；仓库的 Code 页面提供源码。
@@ -280,7 +285,7 @@ These are screenshots of the plugin running in ComfyUI. LoRA cards and prompt en
 
 ## 在 ComfyUI Manager 中安装或更新
 
-在 Manager 搜索 `ComfyUI-ChuangJie`，点安装或更新；也可下载上方的 0.5.45 ZIP，或在 `ComfyUI/custom_nodes/` 中运行：
+在 Manager 搜索 `ComfyUI-ChuangJie`，点安装或更新；也可下载上方的 0.5.46 ZIP，或在 `ComfyUI/custom_nodes/` 中运行：
 
 ```bash
 git clone https://github.com/lefango/ComfyUI-ChuangJie.git
@@ -303,7 +308,7 @@ git clone https://github.com/lefango/ComfyUI-ChuangJie.git
 
 ### Product or source code?
 
-- **Online package:** [ComfyUI-ChuangJie-0.5.45.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.45.zip). The Registry index may take time to refresh after publishing.
+- **Online package:** [ComfyUI-ChuangJie-0.5.46.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.46.zip). The Registry index may take time to refresh after publishing.
 - **Open source code:** Browse or clone the files in this repository if you want to inspect or modify the code. The code is readable Python and JavaScript; the ZIP is the packaged version for easier installation.
 
 ### Install

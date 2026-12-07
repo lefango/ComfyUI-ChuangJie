@@ -11,6 +11,23 @@ export function canOrganize(preview){
   preview.items.some(row=>row.status==='ready')&&preview.items.every(row=>['ready','unchanged'].includes(row.status)));
 }
 
+// Share a single transaction across nodes in this browser window.
+let automaticRun=null;
+export function autoOrganize(service){
+ if(automaticRun)return automaticRun;
+ automaticRun=(async()=>{
+  const preview=await service.organizePreview();
+  if(!Array.isArray(preview.items))throw Error('自动整理未能读取文件状态');
+  const conflict=preview.items.find(row=>row.status==='blocked');
+  if(conflict)return {conflict:true,error:conflict.error||'文件冲突'};
+  if(!canOrganize(preview))return {moves:[]};
+  const result=await service.organize(preview.token);
+  if(result.moves?.length)notifyLibraryChanged(result);
+  return result;
+ })().finally(()=>{automaticRun=null});
+ return automaticRun;
+}
+
 export function organizeAttachments(row){
  const paths=value=>Array.isArray(value)?value.filter(path=>typeof path==='string'&&path.length):[];
  return {companions:paths(row?.companions),preserved:paths(row?.preserved)};
