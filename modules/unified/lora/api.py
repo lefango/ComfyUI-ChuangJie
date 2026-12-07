@@ -57,7 +57,7 @@ def register_routes(routes, get_service):
                 return web.json_response({"error": str(exc)}, status=404)
             except OSError as exc:
                 logging.exception('[LoRA Manager] local file operation failed')
-                return web.json_response({"error": "本地文件操作失败，可能被占用或目录不可写；原文件已保留或回滚。请查看日志后重试。"}, status=409)
+                return web.json_response({"error": "本地文件操作未完成，可能被占用或目录不可写；请查看日志，释放占用后重试，恢复程序会处理未完成的事务。"}, status=409)
             except (Invalid, ValueError, TypeError, RecursionError) as exc:
                 return web.json_response({"error": str(exc)}, status=400)
             except KeyError:
@@ -93,7 +93,7 @@ def register_routes(routes, get_service):
             q.get("q", ""), int(q.get("offset", 0)), int(q.get("limit", 48)), q.get("refresh") == "1")
         return web.json_response(result)
 
-    @routes.post(PREFIX + "/{operation:lora|category|preset|preset-read|apply|delete|sync|relink|previews|folder|organize-preview|organize}")
+    @routes.post(PREFIX + "/{operation:lora|category|preset|preset-read|apply|delete|delete-empty-category|delete-lora-file|sync|relink|previews|folder|organize-preview|organize}")
     @guarded
     async def mutate(request):
         if request.content_type != "application/json":

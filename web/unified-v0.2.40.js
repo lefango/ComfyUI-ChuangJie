@@ -1,18 +1,18 @@
 import {app} from "../../scripts/app.js";
 import {api} from "../../scripts/api.js";
-import {Client,BASE,el,button,openManager,confirmDialog} from "./unified-v0.2.39/manager.mjs";
-import {emptyState,parseState,outputs,inputs,digest,summary,modelFamily,normalizeMossDimensionWidgets,mossSamplerConfig,samplerConfigForFamily,qwenImage21EditCapable,moveNodeLoras} from "./unified-v0.2.39/state.mjs";
-import {PromptView,promptStylesheetUrl} from "./unified-v0.2.39/prompt/index.mjs";
-import {normalizeCoverBlob} from "./unified-v0.2.39/prompt/cover.mjs";
-import {openImageEditLibrary,openMaskEditor} from "./unified-v0.2.39/image-editor.mjs";
-import {mountCollectionConsole} from "./unified-v0.2.39/collection-console/collection-console.mjs";
-import {legacyPanelRoute,toSamplerWidgetValue} from "./unified-v0.2.39/collection-console-adapter.mjs";
-import {historyBelongsToActivePrompt,samplerPreviewBelongsToNode,withLivePreviewOptions} from "./unified-v0.2.39/preview-events.mjs";
-import {normalizeSamplerConfig,randomSafeSeed,randomizeSamplingConfigAfterQueue} from "./unified-v0.2.39/sampler-seed.mjs";
-import {applyConsoleNodeInstanceShell,createConsoleShellHooks} from "./unified-v0.2.39/node-shell.mjs";
+import {Client,BASE,el,button,openManager,confirmDialog} from "./unified-v0.2.40/manager.mjs";
+import {emptyState,parseState,outputs,inputs,digest,summary,modelFamily,normalizeMossDimensionWidgets,mossSamplerConfig,samplerConfigForFamily,qwenImage21EditCapable,moveNodeLoras} from "./unified-v0.2.40/state.mjs";
+import {PromptView,promptStylesheetUrl} from "./unified-v0.2.40/prompt/index.mjs";
+import {normalizeCoverBlob} from "./unified-v0.2.40/prompt/cover.mjs";
+import {openImageEditLibrary,openMaskEditor} from "./unified-v0.2.40/image-editor.mjs";
+import {mountCollectionConsole} from "./unified-v0.2.40/collection-console/collection-console.mjs";
+import {legacyPanelRoute,toSamplerWidgetValue} from "./unified-v0.2.40/collection-console-adapter.mjs";
+import {historyBelongsToActivePrompt,samplerPreviewBelongsToNode,withLivePreviewOptions} from "./unified-v0.2.40/preview-events.mjs";
+import {normalizeSamplerConfig,randomSafeSeed,randomizeSamplingConfigAfterQueue} from "./unified-v0.2.40/sampler-seed.mjs";
+import {applyConsoleNodeInstanceShell,createConsoleShellHooks} from "./unified-v0.2.40/node-shell.mjs";
 
 const stylesheet = (file) => { const link = el("link"); link.rel = "stylesheet"; link.href = new URL(file, import.meta.url).href; document.head.append(link); };
-for (const file of ["./unified-v0.2.39/lora/manager.css", "./unified-v0.2.39/style.css", "./unified-v0.2.39/image-editor.css", "./unified-v0.2.39/collection-console/collection-console.css", promptStylesheetUrl]) stylesheet(file);
+for (const file of ["./unified-v0.2.40/lora/manager.css", "./unified-v0.2.40/style.css", "./unified-v0.2.40/image-editor.css", "./unified-v0.2.40/collection-console/collection-console.css", promptStylesheetUrl]) stylesheet(file);
 
 const client = new Client((url, options) => api.fetchApi(url, options), (scope, key) => api.apiURL(BASE + scope + "/covers/" + key));
 const previews = new WeakMap();

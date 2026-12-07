@@ -63,6 +63,10 @@ class Service:
         if not isinstance(body, dict):
             raise Invalid("请求内容必须为 JSON 对象")
         if self.filesystem:
+            if operation == 'delete-empty-category':
+                return self.filesystem.delete_empty_category(body)
+            if operation == 'delete-lora-file':
+                return self.filesystem.delete_lora_file(body)
             if operation == 'delete' and body.get('kind') == 'category':
                 return self.filesystem.delete_category(body)
             if operation == 'lora':

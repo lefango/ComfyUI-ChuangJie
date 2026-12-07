@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -109,7 +110,7 @@ class Journal:
         self.record({'kind': 'mkdir', 'path': str(path)})
         path.mkdir()
 
-    def move(self, source, target):
+    def move(self, source, target, *, purge=False):
         self.owner.safe(source)
         self.owner.safe(target)
         if source == target:
@@ -117,7 +118,10 @@ class Journal:
         if target.exists():
             raise Conflict(f'目标已存在，未覆盖：{target}')
         self.mkdir(target.parent)
-        self.record({'kind': 'move', 'source': str(source), 'target': str(target)})
+        op = {'kind': 'move', 'source': str(source), 'target': str(target), 'purge': purge}
+        if purge:
+            op['inventory'] = self._inventory(source)
+        self.record(op)
         # Operations stay in their original registered root. Do not use shutil.move:
         # a partial cross-device copy must never be mistaken for an atomic rename.
         os.rename(source, target)
@@ -152,8 +156,39 @@ class Journal:
             self._atomic_write(path, data, before, temp)
 
     def finish(self, status):
+        if status == 'committed':
+            for op in self.data['operations']:
+                if not op.get('purge'):
+                    continue
+                target = Path(op['target'])
+                self.owner.safe(target)
+                if target.exists():
+                    current = self._inventory(target)
+                    expected = op.get('inventory')
+                    if not isinstance(expected, dict) or any(expected.get(k) != v for k, v in current.items()):
+                        raise Conflict(f'待删除文件已被外部修改，已保留现场：{target}')
+                if target.is_dir():
+                    for child in target.rglob('*'):
+                        self.owner.safe(child)
+                    shutil.rmtree(target)
+                elif target.exists():
+                    target.unlink()
         self.data['status'] = status
         self.flush()
+
+    def _inventory(self, path):
+        result = {}
+        paths = [path, *path.rglob('*')] if path.is_dir() else [path]
+        for item in paths:
+            self.owner.safe(item)
+            stat = item.stat()
+            key = '.' if item == path else item.relative_to(path).as_posix()
+            result[key] = [stat.st_dev, stat.st_ino, 'dir' if item.is_dir() else 'file']
+            if not item.is_dir():
+                if not item.is_file():
+                    raise Conflict(f'目录包含不支持的文件，未删除：{item}')
+                result[key] += [stat.st_size, stat.st_mtime_ns]
+        return result
 
     def rollback(self):
         for op in reversed(self.data['operations']):
@@ -535,6 +570,71 @@ class Filesystem:
                         # the released directory and its known plugin-owned cover.
                         tx.write(directory/MARKER, json.dumps(dict(marker, id='__released')).encode())
         return {'ok': True}
+
+    def stage_deletion(self, tx, path):
+        target = path.with_name('.chuangjie-deleted-' + uuid.uuid4().hex)
+        tx.move(path, target, purge=True)
+
+    def delete_empty_category(self, body):
+        with self.transaction() as (tx, db):
+            cats = self.store._list(db, 'category')
+            cat = self.store._get(db, 'category', body.get('id'))
+            if cat['scope'] != 'lora':
+                raise Invalid('只能删除 LoRA 分类')
+            if type(body.get('revision')) is not int or body['revision'] != cat['revision']:
+                raise Conflict('分类已变化，请刷新后重试')
+            if any(c['parent'] == cat['id'] for c in cats) or any(cat['id'] in r['categories'] for r in self.store._list(db, 'lora')):
+                raise Conflict('分类包含 LoRA 或子分类，请先移出后再删除')
+            if cat['parent'] is None and cat['name'] == '未分类':
+                raise Conflict('分类目录与系统未分类共用，不能删除')
+            directories = []
+            for root in self.roots():
+                directory = root.joinpath(*self.category_parts(cat['id'], cats))
+                self.safe(directory)
+                if not directory.exists():
+                    continue
+                if not directory.is_dir():
+                    raise Conflict('分类位置不是目录，未删除')
+                marker = self.marker(directory)
+                if not marker or (marker.get('kind'), marker.get('id')) != ('category', cat['id']):
+                    raise Conflict('分类目录未托管或属于其他分类，未删除')
+                for item in directory.iterdir():
+                    self.safe(item)
+                    if item.name == MARKER and item.is_file():
+                        continue
+                    if item.name == 'cover.png' and item.is_file() and marker.get('cover') and digest(item) == marker['cover']:
+                        continue
+                    raise Conflict('分类目录包含其他文件或子目录，请先移出后再删除')
+                directories.append(directory)
+            for directory in directories:
+                self.stage_deletion(tx, directory)
+            db.execute("DELETE FROM records WHERE kind='category' AND id=?", (cat['id'],))
+        return {'ok': True}
+
+    def delete_lora_file(self, body):
+        from .core import filename
+        file = filename(body.get('file'))
+        with self.transaction() as (tx, db):
+            row = db.execute("SELECT revision FROM records WHERE kind='lora' AND id=?", (file,)).fetchone()
+            if type(body.get('revision')) is not int or body['revision'] != (row[0] if row else 0):
+                raise Conflict('LoRA 资料已变化，请刷新后重试')
+            paths = self.physical(file)
+            if not paths:
+                raise Missing('LoRA 文件不存在，请刷新资料')
+            source = paths[0].absolute()
+            root = self.safe(source)
+            marker = self.marker(source.parent) if source.parent != root else None
+            owned = marker and (marker.get('kind'), marker.get('id')) == ('lora', source.name)
+            target = source
+            if owned:
+                for path in source.parent.rglob('*'):
+                    self.safe(path)
+                    if path != source and path.is_file() and path.suffix.lower() in WEIGHTS:
+                        raise Conflict('模型目录包含其他权重，请先分开后再删除')
+                target = source.parent
+            self.stage_deletion(tx, target)
+            db.execute("DELETE FROM records WHERE kind='lora' AND id=?", (file,))
+        return {'ok': True, 'deleted_file': file}
 
     def snapshot(self):
         categories = self.store.list('category')

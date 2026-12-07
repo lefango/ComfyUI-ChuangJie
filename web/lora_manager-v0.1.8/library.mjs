@@ -70,6 +70,8 @@ export function createClient(fetcher=(...args)=>fetch(...args)){
  }
  const fingerprint=library=>JSON.stringify({items:library.items.map(i=>[i.file,i.revision,i.missing]),categories:library.categories.map(c=>[c.id,c.revision])});
  return {
+  deleteCategory:category=>post('/delete-empty-category',{id:category.id,revision:category.revision}),
+  deleteLora:asset=>post('/delete-lora-file',{file:asset.file,revision:asset.revision}),
   openFolder:file=>post('/folder',{file}),
   organizePreview:()=>post('/organize-preview',{}),
   async organize(token){

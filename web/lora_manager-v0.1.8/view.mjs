@@ -26,6 +26,8 @@ export function mountView(root,initial,onChange,onResize){
  $('filename').after(editStatus);
  const reloadDraft=document.createElement('button');reloadDraft.id='reloadDraft';reloadDraft.type='button';
  reloadDraft.textContent='读取最新资料，保留草稿';reloadDraft.hidden=true;editStatus.after(reloadDraft);
+ const deleteButton=document.createElement('button');deleteButton.id='deleteAsset';deleteButton.type='button';
+ deleteButton.style.color='#ffaaaa';$('cancel').after(deleteButton);
  function feedback(message){if(!disposed)libraryStatus.textContent=message}
  function photo(id,custom=asset(id)?.cover){
   const item=asset(id),legacyId=item?.legacy?Number(id.split(':')[1]):-1;
@@ -148,6 +150,8 @@ export function mountView(root,initial,onChange,onResize){
  $('organizer').addEventListener('close',()=>{preview=null;previewRequest++;$('executeOrganize').disabled=true;$('previewOrganize').disabled=false});
  function editorMode(kind){
   editingKind=kind;
+  deleteButton.hidden=!editingAsset||(kind==='lora'&&editingAsset.legacy);
+  deleteButton.textContent=kind==='category'?'删除分类':'删除 LoRA';
   for(const id of ['category','subcategory','notes','trigger'])$(id).closest('label').hidden=kind==='category';
   $('editTitle').textContent=kind==='category'?(editingAsset?'编辑分类':'创建分类'):'编辑资料';
   $('editForm').querySelector('.primary').textContent=kind==='category'?'保存分类':'保存资料';
@@ -232,6 +236,20 @@ export function mountView(root,initial,onChange,onResize){
  $('editor').addEventListener('close',()=>{coverRequest++;folderRequest++});
  $('editor').addEventListener('cancel',event=>{if(busy)event.preventDefault()});
  $('cancel').onclick=()=>{if(!busy)$('editor').close()};
+ deleteButton.onclick=async()=>{
+  if(busy||!editingAsset)return;
+  const isCategory=editingKind==='category',item=editingAsset;
+  const message=isCategory?'确定删除分类“'+item.name+'”吗？\n仅可删除空分类，分类对应的本地目录和封面也会删除。':'确定删除 LoRA“'+item.name+'”吗？\n本地模型文件会被删除；如果是该模型的专属目录，目录内所有文件和附件也会被删除。此操作无法撤销。';
+  if(!window.confirm(message))return;
+  busy=true;deleteButton.disabled=true;$('cancel').disabled=true;$('editForm').querySelector('.primary').disabled=true;
+  editStatus.textContent='正在删除…';
+  try{
+   const result=isCategory?await client.deleteCategory(item):await client.deleteLora(item);
+   if(disposed)return;
+   $('editor').close();await reload(true);notifyLibraryChanged(result);
+  }catch(error){if(!disposed)editStatus.textContent=error.message}
+  finally{busy=false;if(!disposed){deleteButton.disabled=false;$('cancel').disabled=false;$('editForm').querySelector('.primary').disabled=false}}
+ };
  reloadDraft.onclick=async()=>{
   if(disposed||busy)return;
   const original=editingAsset,selected=$('subcategory').value||$('category').value;busy=true;reloadDraft.disabled=true;
