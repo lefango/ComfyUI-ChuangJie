@@ -407,6 +407,10 @@ class Filesystem:
             self.mark(tx, path, 'category', cat['id'], cat.get('cover'))
 
     def recover(self):
+        with self.store.lock:
+            return self._recover_locked()
+
+    def _recover_locked(self):
         directory = self.store.root/'migrations'
         for path in directory.glob('*/journal.json'):
             data = json.loads(path.read_text(encoding='utf-8'))
@@ -424,7 +428,7 @@ class Filesystem:
         self.catalog.refresh()
 
     def recover_pending(self):
-        with LOCK, getattr(self, 'queue_lock', nullcontext()):
+        with LOCK, getattr(self, 'queue_lock', nullcontext()), self.store.lock:
             pending = any(json.loads(p.read_text(encoding='utf-8')).get('status') == 'applying'
                           for p in (self.store.root/'migrations').glob('*/journal.json'))
             if pending:
@@ -434,7 +438,7 @@ class Filesystem:
 
     @contextmanager
     def transaction(self):
-        with LOCK, getattr(self, 'queue_lock', nullcontext()):
+        with LOCK, getattr(self, 'queue_lock', nullcontext()), self.store.lock:
             if not self.idle_check():
                 raise Conflict('正在生成或队列尚未清空，请在空闲后整理或移动 LoRA')
             self.roots()
@@ -684,7 +688,7 @@ class Filesystem:
         return items, token
 
     def preview(self):
-        with LOCK, getattr(self, 'queue_lock', nullcontext()):
+        with LOCK, getattr(self, 'queue_lock', nullcontext()), self.store.lock:
             if not self.idle_check():
                 raise Conflict('正在生成或队列尚未清空，请在空闲后整理 LoRA')
             self.recover()

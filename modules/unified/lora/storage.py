@@ -6,22 +6,27 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 from .core import Conflict, Invalid, Missing, filename, state, strength, text
+from .process_lock import FileLock
 
 
 class Store:
-    def __init__(self, root):
+    def __init__(self, root, readonly=False):
         self.root = Path(root)
-        self.root.mkdir(parents=True, exist_ok=True)
-        (self.root / "covers").mkdir(exist_ok=True)
+        self.readonly = readonly
+        if not readonly:
+            self.root.mkdir(parents=True, exist_ok=True)
+            (self.root / "covers").mkdir(exist_ok=True)
         self.path = self.root / "library.sqlite3"
-        self.lock = threading.RLock()
+        lock_path = self.root / '.library.lock'
+        self.lock = FileLock(lock_path) if not readonly or lock_path.exists() else threading.RLock()
         self._local = threading.local()
         with self.connect() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
             if version not in (0, 1):
                 raise Invalid("资料库版本高于当前插件，请升级插件后打开")
-            db.execute("CREATE TABLE IF NOT EXISTS records (kind TEXT, id TEXT, revision INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY(kind,id))")
-            db.execute("PRAGMA user_version=1")
+            if not readonly:
+                db.execute("CREATE TABLE IF NOT EXISTS records (kind TEXT, id TEXT, revision INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY(kind,id))")
+                db.execute("PRAGMA user_version=1")
 
     @contextmanager
     def connect(self):
@@ -30,10 +35,16 @@ class Store:
             if current is not None:
                 yield current
                 return
-            db = sqlite3.connect(self.path, timeout=15)
+            if self.readonly:
+                db = sqlite3.connect(self.path.resolve().as_uri() + '?mode=ro', uri=True, timeout=15) if self.path.exists() else sqlite3.connect(':memory:')
+                if not self.path.exists():
+                    db.execute('CREATE TABLE records (kind TEXT, id TEXT, revision INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY(kind,id))')
+                db.execute('PRAGMA query_only=ON')
+            else:
+                db = sqlite3.connect(self.path, timeout=15)
             try:
                 self._local.db = db
-                db.execute("BEGIN IMMEDIATE")
+                db.execute('BEGIN' if self.readonly else 'BEGIN IMMEDIATE')
                 yield db
                 db.commit()
             except Exception:
