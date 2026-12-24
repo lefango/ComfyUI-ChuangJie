@@ -1,6 +1,7 @@
-"""Independent UI node backed by the existing console's native LoRA chain."""
+"""Apply the selected LoRAs through the package's native loader."""
 import hashlib
-from .backend import native_config, has_entries, shared_loader_type
+from .backend import native_config, has_entries
+from .provider import shared_loader_type
 
 
 class ChuangJieLoRAManager:
@@ -18,7 +19,7 @@ class ChuangJieLoRAManager:
     RETURN_NAMES = ("模型", "CLIP")
     FUNCTION = "execute"
     CATEGORY = "创界/LoRA"
-    DESCRIPTION = "按卡片顺序应用真实 LoRA；资料与创界集成控制台互通，模型与 CLIP 强度独立。"
+    DESCRIPTION = "从创界 LoRA 资料库选择模型，按卡片顺序应用 LoRA，可分别调整模型和 CLIP 强度。"
 
     @classmethod
     def VALIDATE_INPUTS(cls, state):

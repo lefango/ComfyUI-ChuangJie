@@ -1,9 +1,9 @@
 [project]
 name = "chuangjie"
-version = "0.5.48"
-description = "Integrated model, LoRA, prompt management, and image saving for ComfyUI."
+version = "0.5.49"
+description = "Simplified Chinese translations for ComfyUI nodes, LoRA management, resolution selection and image saving."
 license = { file = "LICENSE" }
-dependencies = ["gguf>=0.13.0,<0.19", "sentencepiece>=0.2.0", "protobuf>=4.25"]
+dependencies = []
 
 [project.urls]
 Repository = "https://github.com/lefango/ComfyUI-ChuangJie"

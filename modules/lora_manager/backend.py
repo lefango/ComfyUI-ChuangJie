@@ -1,27 +1,10 @@
-"""Adapt workflow snapshots to the already installed console's LoRA loader."""
-import importlib
+"""Validate workflow snapshots and convert them to native LoRA configurations."""
 import json
 import math
 import re
 
 MAX_ENTRIES = 512
 MAX_STATE_BYTES = 16 * 1024 * 1024
-
-
-def shared_loader_type():
-    import nodes
-    manager = nodes.NODE_CLASS_MAPPINGS.get('CJUnifiedModelLoaderTest')
-    if manager is None:
-        raise RuntimeError('请先启用创界集成控制台，LoRA 管理器需要其现有资料服务与加载器。')
-    # The main plugin subclasses the console in its root adapter. Resolve the
-    # defining runtime in that registered class's MRO, not the adapter package.
-    provider = next((base for base in manager.__mro__
-                     if base.__module__.endswith('.runtime')), manager)
-    package = provider.__module__.rsplit('.', 1)[0]
-    try:
-        return importlib.import_module(package + '.lora.nodes').LoRAManager
-    except (ImportError, AttributeError) as exc:
-        raise RuntimeError('当前创界集成控制台缺少兼容的 LoRA 加载器，请更新后重试。') from exc
 
 
 def _file(value):

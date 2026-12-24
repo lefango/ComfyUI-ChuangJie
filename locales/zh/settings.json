@@ -1,0 +1,247 @@
+{
+  "KJNodes_helpPopup": {
+    "name": "悬停时显示帮助",
+    "tooltip": "将鼠标停在 KJNodes 节点上时显示使用说明。"
+  },
+  "KJNodes_showSetGetInConnectionMenu": {
+    "name": "在端口菜单中显示 Set 和 Get",
+    "tooltip": "在端口的连接菜单中加入创建 Set 和 Get 节点的选项。"
+  },
+  "KJNodes_setGetNaming": {
+    "name": "Set 节点的初始变量名",
+    "tooltip": "首次连接 Set 节点时，按所选规则填写变量名。",
+    "options": {
+      "empty": "留空",
+      "slot name": "沿用端口名",
+      "slot name (lowercase)": "端口名转小写",
+      "slot name (UPPERCASE)": "端口名转大写"
+    }
+  },
+  "KJNodes_showSetGetLinks": {
+    "name": "显示 Set 与 Get 之间的虚拟连线",
+    "tooltip": "选择何时显示同一变量对应的 Set 和 Get 节点之间的连线。",
+    "options": {
+      "never": "始终隐藏",
+      "selected": "仅选中时显示",
+      "always": "始终显示"
+    }
+  },
+  "KJNodes_nodeAutoColor": {
+    "name": "按数据类型为节点着色",
+    "tooltip": "让 Set 和 Get 节点的颜色随连接的数据类型变化。"
+  },
+  "KJNodes_disablePrefix": {
+    "name": "隐藏 Set_ 和 Get_ 前缀",
+    "tooltip": "关闭为节点标题自动添加 Set_ 或 Get_ 前缀的功能。"
+  },
+  "KJNodes_shiftMiddleClickSetGet": {
+    "name": "用 Shift + 鼠标中键创建 Set 或 Get",
+    "tooltip": "按住 Shift 并用中键单击输出端口即可连接 Set 节点，单击输入端口则连接 Get 节点。"
+  },
+  "KJNodes_middleClickSetGet": {
+    "name": "用鼠标中键创建 Set 或 Get",
+    "tooltip": "中键单击端口将创建 Set 或 Get 节点，取代默认的重定向节点。"
+  },
+  "KJNodes_filterGetNodeOptions": {
+    "name": "按类型筛选 Get 节点的变量",
+    "tooltip": "连接 Get 节点后，下拉列表仅显示数据类型兼容的 Set 节点。"
+  },
+  "KJNodes_convertAllSetGet": {
+    "name": "将所有 Set 和 Get 节点对转为直接连线",
+    "tooltip": "直接连接每对节点的上下游，包括跨子图的连接。此操作无法撤销。"
+  },
+  "KJNodes_fillConnectEnabled": {
+    "name": "启用自动连线快捷键",
+    "tooltip": "根据端口类型，在所选节点之间补齐兼容的连线。"
+  },
+  "KJNodes_nodeSwapEnabled": {
+    "name": "允许拖动互换节点",
+    "tooltip": "按住互换快捷键（默认为 S），将一个节点拖到另一个节点上即可交换位置并重新连接。"
+  },
+  "KJNodes_nodeInsertMode": {
+    "name": "拖入连线时插入节点",
+    "tooltip": "将兼容的节点拖到连线上即可预览插入位置。按键模式下需按住快捷键（默认为 D）。",
+    "options": {
+      "always": "始终启用",
+      "hotkey": "按住快捷键时启用",
+      "disabled": "关闭"
+    }
+  },
+  "KJNodes_shakeToDisconnect": {
+    "name": "摇动节点以断开连线",
+    "tooltip": "快速来回拖动所选节点即可断开外部连线，并尝试直接连接上下游。多选时保留选中节点之间的连线。"
+  },
+  "KJNodes_shakeReversals": {
+    "name": "触发所需的换向次数",
+    "tooltip": "数值越小，来回拖动时越容易触发断开操作。"
+  },
+  "KJNodes_canvasBg_pattern": {
+    "name": "背景图案",
+    "tooltip": "默认使用 LiteGraph 点阵。选择“无图案”可关闭背景绘制。",
+    "options": {
+      "default": "默认点阵",
+      "none": "无图案",
+      "dots": "圆点",
+      "grid": "方格",
+      "cross dots": "十字点阵",
+      "blueprint": "蓝图网格",
+      "isometric": "等距网格",
+      "hexagons": "六边形",
+      "octagons": "八边形",
+      "waves": "波纹",
+      "carbon fiber": "碳纤维纹理"
+    }
+  },
+  "KJNodes_canvasBg_patternColor": {
+    "name": "图案颜色",
+    "tooltip": "设置背景图案中线条和圆点的颜色。"
+  },
+  "KJNodes_canvasBg_bgColor": {
+    "name": "画布底色",
+    "tooltip": "设置图案下方的填充颜色。"
+  },
+  "KJNodes_canvasBg_scale": {
+    "name": "图案大小（像素）",
+    "tooltip": "设置平铺图案中单个重复单元的大小。"
+  },
+  "KJNodes_canvasBg_thickness": {
+    "name": "图案粗细（像素）",
+    "tooltip": "调整线条宽度或圆点大小。"
+  },
+  "KJNodes_perf_singleCanvasPan": {
+    "name": "平移时使用单画布",
+    "tooltip": "平移过程中减少背景复制，改善关闭硬件加速时的流畅度。"
+  },
+  "KJNodes_perf_disableShadows": {
+    "name": "关闭节点阴影",
+    "tooltip": "省去阴影绘制，降低软件渲染开销。"
+  },
+  "KJNodes_perf_disableConnectionBorders": {
+    "name": "关闭连线描边",
+    "tooltip": "省去连线外层的描边，减少绘制次数。"
+  },
+  "KJNodes_perf_disableRoundedCorners": {
+    "name": "使用直角节点",
+    "tooltip": "使用直角边框以减少软件渲染时的圆角绘制开销。"
+  },
+  "KJNodes_perf_throttleRenderInfo": {
+    "name": "降低帧率信息的刷新频率",
+    "tooltip": "缓存帧率等画布信息，每秒只重新绘制几次。"
+  },
+  "KJNodes_splineEditor_showControlLines": {
+    "name": "显示控制点连线",
+    "tooltip": "用直线连接相邻的曲线控制点。"
+  },
+  "KJNodes_splineEditor_showSamplePoints": {
+    "name": "显示曲线采样点",
+    "tooltip": "用红点标出曲线的采样结果。"
+  },
+  "KJNodes_splineEditor_showArrows": {
+    "name": "显示曲线方向",
+    "tooltip": "在控制点上用箭头标明曲线走向。"
+  },
+  "KJNodes_editors_embedBackgroundImage": {
+    "name": "将编辑器背景图嵌入工作流",
+    "tooltip": "开启后可随工作流携带背景图，文件也会变大。关闭后背景图暂存在服务器上。"
+  },
+  "EasyUse_Hotkeys_AddGroup": {
+    "name": "按 Shift + G 将所选节点加入分组",
+    "tooltip": "从 1.2.39 版起也可使用 Ctrl + G。"
+  },
+  "EasyUse_Hotkeys_cleanVRAMUsed": { "name": "按 Shift + R 卸载模型并清空节点缓存" },
+  "EasyUse_Hotkeys_toggleNodesMap": { "name": "按 Shift + M 显示或隐藏节点地图" },
+  "EasyUse_Hotkeys_AlignSelectedNodes": {
+    "name": "启用节点对齐与等距分布快捷键",
+    "tooltip": "按 Shift + 方向键对齐节点。按 Ctrl + Alt + Shift + ← 水平等距分布，按 Ctrl + Alt + Shift + → 垂直等距分布。"
+  },
+  "EasyUse_Hotkeys_NormalizeSelectedNodes": {
+    "name": "启用统一节点尺寸快捷键",
+    "tooltip": "按 Ctrl + Shift + ← 统一所选节点的宽度，按 Ctrl + Shift + → 统一高度。"
+  },
+  "EasyUse_Hotkeys_NodesTemplate": { "name": "按 Alt + 1 至 9 粘贴对应的节点模板" },
+  "EasyUse_Hotkeys_JumpNearestNodes": { "name": "用方向键跳到最近的节点" },
+  "EasyUse_ContextMenu_SubDirectories": { "name": "按子目录层级展开右键菜单" },
+  "EasyUse_ContextMenu_ModelsThumbnails": { "name": "显示模型缩略图" },
+  "EasyUse_ContextMenu_NodesSort": { "name": "按字母顺序排列“添加节点”菜单" },
+  "EasyUse_ContextMenu_QuickOptions": {
+    "name": "右键菜单中三个快捷按钮的位置",
+    "options": {
+      "At the forefront": "菜单顶部",
+      "At the end": "菜单底部",
+      "Disable": "隐藏"
+    }
+  },
+  "EasyUse_Nodes_Runtime": { "name": "显示节点运行耗时" },
+  "EasyUse_Nodes_ChainGetSet": { "name": "让 Get 和 Set 节点随父节点移动" },
+  "EasyUse_NodesMap_Sorting": {
+    "name": "节点地图排序方式",
+    "tooltip": "选择手动排序后，可拖动分组并保存顺序。",
+    "options": {
+      "Auto sorting": "自动排序",
+      "Manual drag&drop sorting": "手动拖动排序"
+    }
+  },
+  "EasyUse_NodesMap_DisplayNodeID": { "name": "显示节点 ID" },
+  "EasyUse_NodesMap_DisplayGroupOnly": { "name": "只显示分组" },
+  "EasyUse_NodesMap_Enable": {
+    "name": "启用节点地图",
+    "tooltip": "更改后刷新页面生效。"
+  },
+  "EasyUse_StylesSelector_DisplayType": {
+    "name": "风格选择器视图",
+    "tooltip": "选择用网格或列表展示风格。",
+    "options": { "Grid": "网格", "List": "列表" }
+  },
+  "EasyUse_MultiAngle_AddAnglePrompt": { "name": "在多角度节点中添加视角提示词" },
+  "EasyUse_MultiAngle_HollowMode": { "name": "在多角度节点中启用空心显示" },
+  "EasyUse_MultiAngle_InvertRotate": {
+    "name": "反转多角度节点的旋转方向",
+    "tooltip": "使旋转方向与常用三维软件一致。"
+  },
+  "VHS_AdvancedPreviews": {
+    "name": "高级视频预览",
+    "tooltip": "按需转码预览视频，以使用高级预览功能。",
+    "options": { "Never": "关闭", "Always": "始终开启", "Input Only": "仅预览输入时开启" }
+  },
+  "VHS_AdvancedPreviewsMinWidth": {
+    "name": "预览最小宽度（像素）",
+    "tooltip": "高级预览会按节点大小缩小画面，达到此宽度后停止缩小。较小的原视频会保留原尺寸。"
+  },
+  "VHS_AdvancedPreviewsDeadline": {
+    "name": "预览编码偏好",
+    "tooltip": "实时模式优先保证流畅度。画质优先模式在首次生成预览时可能出现卡顿。",
+    "options": { "realtime": "实时播放", "good": "画质优先" }
+  },
+  "VHS_AdvancedPreviewsDefaultMute": { "name": "默认静音播放视频" },
+  "VHS_LatentPreview": { "name": "采样时显示动态预览" },
+  "VHS_LatentPreviewRate": {
+    "name": "潜空间预览帧率",
+    "tooltip": "仅控制采样预览的播放速度。输出视频的帧率由输出节点设置。"
+  },
+  "VHS_MetadataImage": { "name": "将首帧另存为含元数据的 PNG" },
+  "VHS_KeepIntermediate": { "name": "执行成功后保留中间文件" },
+  "rgthree_config": { "name": "打开 rgthree-comfy 设置" },
+  "Crystools_RefreshRate": {
+    "name": "监控刷新间隔（秒）",
+    "tooltip": "设置两次刷新之间的秒数。填 0 可暂停刷新。"
+  },
+  "Crystools_MonitorWidth": {
+    "name": "监控栏宽度（像素）",
+    "tooltip": "用于显示在顶部或底部的监控栏。"
+  },
+  "Crystools_MonitorHeight": {
+    "name": "监控栏高度（像素）",
+    "tooltip": "用于显示在顶部或底部的监控栏。"
+  },
+  "Crystools_ShowCpu": { "name": "显示 CPU 使用率" },
+  "Crystools_ShowRam": { "name": "显示内存占用" },
+  "Crystools_ShowGpuUsageZero": { "name": "显示 GPU 使用率" },
+  "Crystools_ShowGpuVramZero": { "name": "显示显存占用" },
+  "Crystools_ShowGpuTemperatureZero": { "name": "显示 GPU 温度" },
+  "Crystools_ShowHdd": { "name": "显示磁盘占用" },
+  "Crystools_WhichHdd": { "name": "选择监控的磁盘分区" },
+  "Crystools_ProgressBar": {
+    "name": "显示执行进度条",
+    "tooltip": "仅在使用旧版菜单时生效。"
+  }
+}

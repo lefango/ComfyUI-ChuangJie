@@ -1,8 +1,51 @@
-# 创界 · ComfyUI-ChuangJie
+# 创界 · ComfyUI-ChuangJie 0.5.49
 
-**中英双语 | 简单安装 | 可读源码**
+本版提供简体中文翻译，以及创界 LoRA 管理器 0.1.9、创界分辨率选择 0.1.0 和创界保存图像 0.1.2。
 
-当前版本为 **0.5.48**，集成创界分辨率选择 **0.1.0**、创界集成控制台 **0.2.41**、创界保存图像 **0.1.2** 和创界 LoRA 管理器 **0.1.8**。
+**旧工作流兼容性**　主插件已移除创界集成控制台和 6 个内部执行节点。含 `CJUnifiedModelLoaderTest` 或其他 `CJUnified*` 节点的工作流打开时会提示缺少节点。需要继续运行原工作流时，可用 0.5.48 打开并另存副本，将相关部分改接模型加载、提示词编码和采样等节点后再升级。
+
+## 安装或升级
+
+1. 关闭 ComfyUI。升级时将原 `ComfyUI-ChuangJie` 文件夹整体移到 `custom_nodes` 外保留，避免旧版前端脚本继续加载。若装有独立控制台、LoRA 管理器、分辨率选择或保存图像包，也先移出以避免重复注册。
+2. 核对 `SHA256SUMS.txt`，解压 `ComfyUI-ChuangJie-0.5.49.zip` 到 `ComfyUI/custom_nodes/`，确认入口为 `ComfyUI/custom_nodes/ComfyUI-ChuangJie/__init__.py`。
+3. 重启 ComfyUI 并刷新浏览器。在 **设置 → 常规 → 语言**（Settings → General → Locale）选择 **中文**。已选中文时，重启刷新即可加载词库。
+
+## 中文翻译
+
+创界通过 ComfyUI 的本地语言包补充第三方节点标题、分类、说明、输入端口和控件译文，并按实际端口名称补充输出译文。覆盖 KJNodes、SeedVR2、Impact Pack、WanVideoWrapper、Video Helper Suite、EasyUse 和 rgthree 等。设置项和快捷命令按插件实际注册的 ID 匹配。选择其他语言时由 ComfyUI 切换显示。
+
+词库随包提供，离线可用。自定义标题、提示词、模型文件名、工作流字段以及提交给后端的选项值按原文保存。新节点、独立绘制的面板和缺少对应条目的文字可能显示原文。多个汉化插件同时启用时，同一字段由宿主合并顺序和插件显示逻辑决定。
+
+## 创界节点
+
+- **模型工具 → 创界 LoRA 管理器**　连接模型和可选的 CLIP，按卡片顺序应用 LoRA，可分别调节模型和 CLIP 强度。主包自带 LoRA 资料服务，沿用原有分类、封面、触发词和本机资料库。
+- **图像工具 → 创界分辨率选择**　选择比例或自定义尺寸，输出宽度和高度。
+- **图像工具 → 创界保存图像**　选择输出文件夹，保存 PNG、预览结果，并继续向下游传递图像。
+
+## 回退
+
+关闭 ComfyUI，将新版目录移出 `custom_nodes`，放回之前保留的完整插件目录并重启。保留 ComfyUI 用户目录、工作流及 `unified-model-loader-test`、`lora-manager`、`prompt-manager` 中的个人资料。
+
+## English quick guide
+
+Stop ComfyUI, move the previous plugin directory outside `custom_nodes`, and extract the ZIP into `ComfyUI/custom_nodes/`. Restart ComfyUI and refresh the browser. Select **Settings → General → Locale → 中文** for offline Simplified Chinese translations. Coverage depends on the installed node version and its use of standard ComfyUI controls.
+
+The three ChuangJie nodes manage LoRAs, select a resolution and save images. Version 0.5.49 removes the Integrated Console and its six internal nodes. Workflows using those nodes require manual rewiring or a rollback to 0.5.48. To roll back, restore the previous plugin directory with ComfyUI stopped and keep your user data.
+
+## 来源与许可
+
+简体中文节点、分类及输出名称词条改编自猪的飞行梦的 ComfyUI-Global-Translation 3.6.0（绘世内目录名为 `ComfyUI-Chinese-Translation`），经筛选、合并、校订并适配 ComfyUI 原生格式。该项目注明参考 AIGODLIKE-ComfyUI-Translation 及 ComfyUI-DD-Translation。词库沿用 MIT 许可。[词库项目](https://github.com/a63976659/ComfyUI-Global-Translation) · [MIT 许可原文](locales/zh/LICENSE.txt)
+
+创界自有内容采用 CC BY-NC-SA 4.0，第三方组件适用其各自的许可和源码声明。[创界许可](LICENSE) · [LoRA 服务许可](modules/unified/LICENSE)
+
+## License / 许可
+
+Licensed under **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**. You may use, modify, and redistribute this project for non-commercial purposes with attribution; shared adaptations must use the same or a compatible license. Commercial use requires separate permission. See [LICENSE](LICENSE) and the [full license terms](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+This license matches the requested non-commercial and share-alike terms, but it is not an OSI-approved open-source software license. Creative Commons recommends its licenses primarily for content, rather than software.
+
+<details>
+<summary>0.5.48 及更早版本的更新记录与历史界面 | Earlier versions</summary>
 
 ## 0.5.48 更新
 
@@ -59,6 +102,14 @@ LoRA 管理器支持确认后删除模型及专属目录，空分类可删除；
 ## 0.5.39 更新
 
 - 创界 LoRA 管理器升级为 0.1.2：复制启用 LoRA 的触发词时自动去除重复词项，保留首次出现的顺序。
+
+## 0.5.38 更新
+
+创界 LoRA 管理器升级为 0.1.1：页面改名 LoRA 仓库，分类与子分类均由用户自由命名，支持层级筛选和资料保存。已有分类保留，未改分类时保留多分类归属。
+
+本地0.5.40：LoRA仓库左侧仅全部LoRA、未分类LoRA、全部分类；中间逐层展示分类卡片，分类可改名和更换封面，资料从已有分类下拉选择。保留触发词去重，控制台更新为0.2.36。
+
+本地0.5.41：LoRA分类、子分类与显示名称同步为本地目录，封面分别保存在对应目录；编辑资料可打开模型文件夹。首次已有库整理先预览再执行，保存分类后自动移动并刷新当前节点路径，历史工作流旧路径不兼容。没有CLIP权重的LoRA自动跳过CLIP，混合链中的其他LoRA仍正常应用。队列空闲时才能移动；安装新版后端首次需要重启，日常目录移动不需要重启。详见随包说明和对应模块README。
 
 ## 0.5.37 更新
 
@@ -255,11 +306,7 @@ GGUF 依赖随根目录 `requirements.txt` 提供；如环境缺少依赖，使�
 
 The prompt node adds separate positive and negative text outputs for downstream prompt nodes. These can run alongside the main outputs, which switch between text and CONDITIONING based on their connections. Choose which prompt sources feed the text outputs. Existing styles, favorites, Chinese labels and saved workflows remain supported. User libraries, favorites and imported covers stay out of the release ZIP.
 
-## 界面预览 | Interface preview
-
-以下截图对应 GitHub 公开版 0.3.3 的独立节点界面，LoRA 卡片和提示词条目是演示资料。当前 0.5.34 将模型、LoRA 与提示词管理整合在创界集成控制台中；截图仅供历史参考。
-
-The screenshots below show the older standalone-node UI from public release 0.3.3 and use demo data. Version 0.5.34 integrates model, LoRA and prompt management in the ChuangJie Integrated Console; treat these screenshots as historical references.
+## 0.3.3 历史界面预览 | Interface preview
 
 **节点入口：在“创界节点”分类下选择管理工具。**
 
@@ -275,82 +322,4 @@ The screenshots below show the older standalone-node UI from public release 0.3.
 
 These are screenshots of the plugin running in ComfyUI. LoRA cards and prompt entries are demo data.
 
-## 新手先看：成品还是源码？
-
-| 你想做什么 | 下载什么 | 说明 |
-| --- | --- | --- |
-| **只想安装使用** | [当前成品：ComfyUI-ChuangJie-0.5.48.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.48.zip) | 可下载 ZIP 安装；Registry 索引同步后也可通过 Manager 更新。 |
-| **想看代码或自己修改** | [开源源码：本仓库文件](https://github.com/lefango/ComfyUI-ChuangJie) | Python 和 JavaScript 源码都在这里。改动需要自己检查并安装。 |
-
-**成品**就是已经打包、给普通用户安装的 ZIP；**源码**是程序员可以阅读和修改的原始文件。两者功能相同，成品只是更方便安装。`releases/` 文件夹提供成品 ZIP；仓库的 Code 页面提供源码。
-
-## 安装（适合新手）
-
-1. 获取要安装的版本 ZIP，并按随包 `SHA256SUMS.txt` 校验。
-2. 先关闭 ComfyUI，再把 ZIP 解压到 `ComfyUI/custom_nodes/`。
-3. 确认最终目录是 `ComfyUI/custom_nodes/ComfyUI-ChuangJie/`，里面能看到 `__init__.py`。
-4. 启动 ComfyUI，并刷新浏览器页面。
-
-如果压缩包解压后多套了一层文件夹，请把内层 `ComfyUI-ChuangJie` 文件夹移到 `custom_nodes` 中。若你之前单独安装过本项目的提示词管理器，请先停用旧插件，避免 `/prompt-manager/v1` 路由冲突。旧 `PromptManager` 工作流需要手动替换为集合控制台；升级不会删除 `prompt-manager` 用户资料。
-
-## 在 ComfyUI Manager 中安装或更新
-
-在 Manager 搜索 `ComfyUI-ChuangJie`，点安装或更新；也可下载上方的 0.5.48 ZIP，或在 `ComfyUI/custom_nodes/` 中运行：
-
-```bash
-git clone https://github.com/lefango/ComfyUI-ChuangJie.git
-```
-
-通过 Git 安装后，在 Manager 点击更新；或在插件文件夹中执行 `git pull`。本插件通过 Comfy Registry 发布；新版本在发布流程与目录索引完成后显示。如果暂时搜不到，请稍后刷新 Manager，或先用上方成品 ZIP。
-
-## 插件做什么
-
-- **创界集成控制台**：在“创界节点 / 模型工具”配置模型、LoRA、提示词、风格、分辨率和采样，内置 K 采样与 VAE 解码；LoRA 触发词自动加入正面提示词，节点输出图像。提示词管理界面由此节点打开。
-- **创界保存图像**：在“创界节点 / 图像工具”中选择或新建 ComfyUI `output` 下的文件夹，保存 PNG、浏览结果，并将图像继续传给后续节点。
-
-主插件注册创界集成控制台相关节点与 `VisualSaveImage`，不再注册独立 `PromptManager`。节点标识、`/cj-unified-loader-test/v1` 和 `unified-model-loader-test` 路径保持兼容；提示词 API 仍使用 `/prompt-manager/v1`，资料仍位于 `prompt-manager`。拆分的 `LoRAManager` 与独立模型加载节点不再注册。升级不会删除任何上述用户资料。
-
-## 卸载或回退
-
-关闭 ComfyUI，把 `ComfyUI/custom_nodes/ComfyUI-ChuangJie` 文件夹移出 `custom_nodes`，再恢复之前备份的插件文件夹并重启。不要删除 ComfyUI 用户目录中的 `unified-model-loader-test`、`lora-manager` 和 `prompt-manager`。
-
-## English: Quick guide
-
-### Product or source code?
-
-- **Online package:** [ComfyUI-ChuangJie-0.5.48.zip](https://github.com/lefango/ComfyUI-ChuangJie/raw/refs/heads/main/releases/ComfyUI-ChuangJie-0.5.48.zip). The Registry index may take time to refresh after publishing.
-- **Open source code:** Browse or clone the files in this repository if you want to inspect or modify the code. The code is readable Python and JavaScript; the ZIP is the packaged version for easier installation.
-
-### Install
-
-1. Get the ZIP for the version you want to install and verify its companion `SHA256SUMS.txt`.
-2. Stop ComfyUI and extract the ZIP into `ComfyUI/custom_nodes/`.
-3. Make sure `ComfyUI/custom_nodes/ComfyUI-ChuangJie/__init__.py` exists.
-4. Restart ComfyUI and refresh the browser.
-
-If you previously installed the standalone Prompt Manager, disable it before using ChuangJie to avoid an API route conflict. Existing PromptManager workflows need a manual replacement with the collection console; the `prompt-manager` user data directory remains intact.
-
-### Install or update with ComfyUI Manager
-
-Search for `ComfyUI-ChuangJie` in Manager and choose Install or Update. If it is not listed yet, use the ZIP above or clone this repository into `ComfyUI/custom_nodes/`. This plugin has been published to Comfy Registry. Catalog synchronization may take a little while; refresh Manager later if it does not appear immediately, or use the ready-to-install ZIP above.
-
-### What it does
-
-- **ChuangJie Integrated Console:** Manage models, LoRAs, prompts, styles and sampling under “ChuangJie Nodes / Model Tools.” The prompt management interface opens inside this node.
-- **ChuangJie Save Image:** Choose or create folders under ComfyUI's `output`, save PNG files, preview results, and pass images through to later nodes.
-
-The standalone `PromptManager` node is no longer registered; replace workflows that use it manually. The collection console identifiers, `/cj-unified-loader-test/v1` route and `unified-model-loader-test` data directory remain compatible. Prompt management keeps `/prompt-manager/v1` and the existing `prompt-manager` data directory. `VisualSaveImage` remains available. Do not install standalone save-image or console packages alongside this plugin; remove either legacy folders `ComfyUI-Visual-Save-Image` and `ComfyUI-Unified-Model-Loader-Test`, or renamed folders `ComfyUI-ChuangJie-Visual-Save-Image` and `ComfyUI-ChuangJie-Integrated-Console` from `custom_nodes` before using the combined plugin.
-
-## License / 许可
-
-Licensed under **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**. You may use, modify, and redistribute this project for non-commercial purposes with attribution; shared adaptations must use the same or a compatible license. Commercial use requires separate permission. See [LICENSE](LICENSE) and the [full license terms](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-
-This license matches the requested non-commercial and share-alike terms, but it is not an OSI-approved open-source software license. Creative Commons recommends its licenses primarily for content, rather than software.
-
-## 0.5.38 更新
-
-创界 LoRA 管理器升级为 0.1.1：页面改名 LoRA 仓库，分类与子分类均由用户自由命名，支持层级筛选和资料保存。已有分类保留，未改分类时保留多分类归属。
-
-本地0.5.40：LoRA仓库左侧仅全部LoRA、未分类LoRA、全部分类；中间逐层展示分类卡片，分类可改名和更换封面，资料从已有分类下拉选择。保留触发词去重，控制台更新为0.2.36。
-
-本地0.5.41：LoRA分类、子分类与显示名称同步为本地目录，封面分别保存在对应目录；编辑资料可打开模型文件夹。首次已有库整理先预览再执行，保存分类后自动移动并刷新当前节点路径，历史工作流旧路径不兼容。没有CLIP权重的LoRA自动跳过CLIP，混合链中的其他LoRA仍正常应用。队列空闲时才能移动；安装新版后端首次需要重启，日常目录移动不需要重启。详见随包说明和对应模块README。
+</details>
