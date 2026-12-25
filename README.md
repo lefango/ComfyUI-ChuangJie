@@ -1,18 +1,24 @@
-# 创界 · ComfyUI-ChuangJie 0.5.49
+# 创界 · ComfyUI-ChuangJie 0.5.50
 
-本版提供简体中文翻译，以及创界 LoRA 管理器 0.1.9、创界分辨率选择 0.1.0 和创界保存图像 0.1.2。
+本版提供简体中文翻译，以及创界 LoRA 管理器 0.1.9、创界分辨率选择 0.1.0、创界保存图像 0.1.2 和创界加载素材图像。
+
+## 启动器图片库
+
+“创界加载素材图像”从启动器的 `materials/image_library/.library.json` 读取素材索引和原图，不会把图片复制到 ComfyUI 的 `input`。启动器应将图片库绝对路径设置为 `CHUANGJIE_IMAGE_LIBRARY`，也可以在 `extra_model_paths.yaml` 中配置 `image_library` 或 `images` 路径。节点只接受索引中登记的图片，拒绝绝对路径、`..` 路径、重解析点和图片库外的文件。
 
 **旧工作流兼容性**　主插件已移除创界集成控制台和 6 个内部执行节点。含 `CJUnifiedModelLoaderTest` 或其他 `CJUnified*` 节点的工作流打开时会提示缺少节点。需要继续运行原工作流时，可用 0.5.48 打开并另存副本，将相关部分改接模型加载、提示词编码和采样等节点后再升级。
 
 ## 安装或升级
 
 1. 关闭 ComfyUI。升级时将原 `ComfyUI-ChuangJie` 文件夹整体移到 `custom_nodes` 外保留，避免旧版前端脚本继续加载。若装有独立控制台、LoRA 管理器、分辨率选择或保存图像包，也先移出以避免重复注册。
-2. 核对 `SHA256SUMS.txt`，解压 `ComfyUI-ChuangJie-0.5.49.zip` 到 `ComfyUI/custom_nodes/`，确认入口为 `ComfyUI/custom_nodes/ComfyUI-ChuangJie/__init__.py`。
+2. 核对 `SHA256SUMS.txt`，解压 `ComfyUI-ChuangJie-0.5.50.zip` 到 `ComfyUI/custom_nodes/`，确认入口为 `ComfyUI/custom_nodes/ComfyUI-ChuangJie/__init__.py`。
 3. 重启 ComfyUI 并刷新浏览器。在 **设置 → 常规 → 语言**（Settings → General → Locale）选择 **中文**。已选中文时，重启刷新即可加载词库。
 
 ## 中文翻译
 
 创界通过 ComfyUI 的本地语言包补充第三方节点标题、分类、说明、输入端口和控件译文，并按实际端口名称补充输出译文。覆盖 KJNodes、SeedVR2、Impact Pack、WanVideoWrapper、Video Helper Suite、EasyUse 和 rgthree 等。设置项和快捷命令按插件实际注册的 ID 匹配。选择其他语言时由 ComfyUI 切换显示。
+
+添加节点窗口会优先显示「创界节点」分类。在简体中文下，内置子图蓝图卡片显示中文标题、简介、分类和类型。蓝图仍按宿主的搜索规则匹配，使用英文关键词可继续查找。
 
 词库随包提供，离线可用。自定义标题、提示词、模型文件名、工作流字段以及提交给后端的选项值按原文保存。新节点、独立绘制的面板和缺少对应条目的文字可能显示原文。多个汉化插件同时启用时，同一字段由宿主合并顺序和插件显示逻辑决定。
 
@@ -20,6 +26,7 @@
 
 - **模型工具 → 创界 LoRA 管理器**　连接模型和可选的 CLIP，按卡片顺序应用 LoRA，可分别调节模型和 CLIP 强度。主包自带 LoRA 资料服务，沿用原有分类、封面、触发词和本机资料库。
 - **图像工具 → 创界分辨率选择**　选择比例或自定义尺寸，输出宽度和高度。
+- **图像工具 → 创界加载素材图像**　从启动器登记的图像资料库选择图片。
 - **图像工具 → 创界保存图像**　选择输出文件夹，保存 PNG、预览结果，并继续向下游传递图像。
 
 ## 回退
@@ -30,7 +37,7 @@
 
 Stop ComfyUI, move the previous plugin directory outside `custom_nodes`, and extract the ZIP into `ComfyUI/custom_nodes/`. Restart ComfyUI and refresh the browser. Select **Settings → General → Locale → 中文** for offline Simplified Chinese translations. Coverage depends on the installed node version and its use of standard ComfyUI controls.
 
-The three ChuangJie nodes manage LoRAs, select a resolution and save images. Version 0.5.49 removes the Integrated Console and its six internal nodes. Workflows using those nodes require manual rewiring or a rollback to 0.5.48. To roll back, restore the previous plugin directory with ComfyUI stopped and keep your user data.
+The four ChuangJie nodes manage LoRAs, select a resolution, save images and browse the launcher's image library. Version 0.5.49 removed the Integrated Console and its six internal nodes. Version 0.5.50 localizes blueprint cards in the node picker and places the ChuangJie category first. To roll back, restore the previous plugin directory with ComfyUI stopped and keep your user data.
 
 ## 来源与许可
 
@@ -207,7 +214,7 @@ LoRA 管理器支持确认后删除模型及专属目录，空分类可删除；
 
 - 两个节点显示名为“创界保存图像”和“创界集成控制台”；输出端口 `latent` 的界面标签为“潜空间”，内部名称、类型与连接保持兼容。
 - 集成控制台封面上限为 70 MB。
-- 独立模块 ZIP 使用 `ComfyUI-ChuangJie-Visual-Save-Image` 和 `ComfyUI-ChuangJie-Integrated-Console` 安装目录。由独立旧版升级时，先移除旧目录，避免重复节点；主插件安装目录仍为 `ComfyUI-ChuangJie`。
+- 旧版独立模块 ZIP 曾使用 `ComfyUI-ChuangJie-Visual-Save-Image` 和 `ComfyUI-ChuangJie-Integrated-Console` 安装目录。该集成控制台已退役，当前主插件只保留 `ComfyUI-ChuangJie` 安装目录。
 - 隔离实例已检查 Classic 与 Nodes 2.0 下新建节点及页面重载恢复；Nodes 2.0 重载后仍显示“潜空间”。JSON 文件导出/重开、旧连线工作流和实际 GPU 生成尚未实测。
 
 集合控制台仅对 Qwen Image 2.1 开启原生图像编辑；编辑图在 1080×1920 边界内时按 8 像素向下对齐，任一边超出时等比缩至该边界并让宽高各自按 8 像素对齐。普通小图不放大；缩放、对齐或极端比例使任一边不足 16 像素时会提升到 16，以满足 `PromptStage` 的最小尺寸。遮罩同步缩放。Qwen 原生编码器随后按 32 像素步幅处理参考 latent；最终图像的遮罩黑区逐像素保留原图。其它模型忽略编辑图片与遮罩。

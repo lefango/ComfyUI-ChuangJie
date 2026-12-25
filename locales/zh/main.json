@@ -1,5 +1,10 @@
 {
   "nodeCategories": {
+    "Subgraph Blueprints": "子图蓝图",
+    "Latent": "潜空间",
+    "model_state": "模型状态",
+    "comfy cloud": "Comfy 云端",
+    "3d": "3D",
     "AE": "🔝全局输入",
     "AI Remove Watermark": "AI 去除水印",
     "API Tools": "API工具",

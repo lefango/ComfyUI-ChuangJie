@@ -191738,5 +191738,16 @@
         "name": "去除尾随符号"
       }
     }
+  },
+  "ChuangJieMaterialImage": {
+    "display_name": "创界加载素材图像",
+    "description": "直接读取创界启动器图片库中的原图，不复制到 ComfyUI/input。",
+    "inputs": {
+      "material_id": {"name": "素材"}
+    },
+    "outputs": {
+      "IMAGE": {"name": "图像"},
+      "MASK": {"name": "遮罩"}
+    }
   }
 }

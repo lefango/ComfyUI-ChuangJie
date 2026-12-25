@@ -1,9 +1,10 @@
-"""Register the three ChuangJie nodes and their shared services."""
+"""Register the ChuangJie nodes and their shared services."""
 from .modules.lora_manager.nodes import ChuangJieLoRAManager as _ChuangJieLoRAManager
 from .modules.resolution_selector.nodes import ChuangJieResolutionSelector as _ChuangJieResolutionSelector
 from .modules.unified.lora.api import PREFIX as LORA_PREFIX, register as _register_lora
 from .modules.visual_save.api import PREFIX as SAVE_PREFIX, register as _register_visual_save
 from .modules.visual_save.nodes import VisualSaveImage as _VisualSaveImage
+from .modules.material_image.nodes import ChuangJieMaterialImage as _ChuangJieMaterialImage
 
 
 class VisualSaveImage(_VisualSaveImage):
@@ -18,18 +19,24 @@ class ChuangJieResolutionSelector(_ChuangJieResolutionSelector):
     CATEGORY = "创界节点/图像工具"
 
 
+class ChuangJieMaterialImage(_ChuangJieMaterialImage):
+    CATEGORY = "创界节点/图像工具"
+
+
 NODE_CLASS_MAPPINGS = {
     "VisualSaveImage": VisualSaveImage,
     "ChuangJieLoRAManager": ChuangJieLoRAManager,
     "ChuangJieResolutionSelector": ChuangJieResolutionSelector,
+    "ChuangJieMaterialImage": ChuangJieMaterialImage,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "VisualSaveImage": "创界保存图像",
     "ChuangJieLoRAManager": "创界 LoRA 管理器",
     "ChuangJieResolutionSelector": "创界分辨率选择",
+    "ChuangJieMaterialImage": "创界加载素材图像",
 }
 WEB_DIRECTORY = "./web"
-__version__ = "0.5.49"
+__version__ = "0.5.50"
 
 
 def _register():

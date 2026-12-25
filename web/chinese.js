@@ -1,5 +1,6 @@
 import { app } from "../../scripts/app.js";
 import { outputLabels } from "./chinese-outputs.mjs";
+import { installNodeSelectorDisplay, prioritizeChuangJie, prioritizeDefinitions } from "./node-selector.mjs";
 
 const seedModes = {
     fixed: "固定", increment: "递增", decrement: "递减", randomize: "随机",
@@ -28,6 +29,11 @@ const optionLabels = {
     },
 };
 
+function isChinese() {
+    const locale = app.ui.settings.getSettingValue("Comfy.Locale");
+    return locale === "zh" || locale === "zh-CN" || locale === "zh-Hans";
+}
+
 function localizeOptions(widget, options) {
     if (widget.type !== "combo" || !widget.options || widget.options.getOptionLabel) return;
     const labels = widget.name === "control_after_generate" || widget.name === "control_before_generate"
@@ -38,8 +44,7 @@ function localizeOptions(widget, options) {
 }
 
 function localizeNode(node) {
-    const locale = app.ui.settings.getSettingValue("Comfy.Locale");
-    if (locale !== "zh" && locale !== "zh-CN" && locale !== "zh-Hans") return;
+    if (!isChinese()) return;
     const type = node.comfyClass || node.type;
     const outputs = outputLabels[type];
     if (outputs) {
@@ -63,6 +68,16 @@ function localizeNode(node) {
 
 app.registerExtension({
     name: "ChuangJie.Chinese",
+    addCustomNodeDefs(definitions) {
+        prioritizeDefinitions(definitions);
+    },
+    beforeRegisterVueAppNodeDefs(definitions) {
+        const ordered = prioritizeChuangJie(definitions);
+        for (let index = 0; index < ordered.length; index++) definitions[index] = ordered[index];
+    },
     nodeCreated: localizeNode,
     loadedGraphNode: localizeNode,
+    setup() {
+        installNodeSelectorDisplay(isChinese);
+    },
 });
